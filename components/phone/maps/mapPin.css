@@ -1,0 +1,101 @@
+/* The place pin: a 28px coin (white rim, logo or glyph) with a 10x7 triangular tail whose tip is the
+   bottom centre of the 28x34 box. Global, not a CSS module, because the pin on the real map is
+   built in lib/placePins.ts and put into Google's overlay pane; the sketch map uses the same
+   classes so both look identical. --pin-color is set inline from PIN_COLORS and is only visible on
+   a logo-less coin. One drop-shadow on the pin, none on the coin, so coin and tail read as one object.
+   No pointer-style declarations: the site's dot is the only pointer on /phone. */
+
+.phone-map-pin {
+  --pin-color: #1967d2;
+  --pin-rim: #fff;
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  width: 28px;
+  height: 34px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  appearance: none;
+  -webkit-tap-highlight-color: transparent;
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.3)) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.18));
+  /* Grows from the tip, so the tip stays on the coordinate. */
+  transform-origin: 50% 100%;
+  transition: transform 180ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* The chosen pin is the only blue-rimmed one: blue shows against dark and light logos alike. */
+.phone-map-pin[data-selected="true"] {
+  --pin-rim: #1967d2;
+  transform: scale(1.35);
+  z-index: 1;
+}
+
+.phone-map-pin:focus-visible {
+  outline: none;
+}
+
+.phone-map-pin__coin {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--pin-rim);
+  border-radius: 50%;
+  background: #fff;
+  transition: background-color 120ms ease-out;
+}
+
+.phone-map-pin[data-logo="false"] .phone-map-pin__coin {
+  background: var(--pin-color);
+}
+
+.phone-map-pin:focus-visible .phone-map-pin__coin {
+  outline: 2px solid #202124;
+  outline-offset: 2px;
+}
+
+.phone-map-pin__logo {
+  display: block;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: cover;
+  pointer-events: none;
+  user-select: none;
+}
+
+.phone-map-pin__coin > svg {
+  display: block;
+  pointer-events: none;
+}
+
+/* A 10x7 triangle, 1px under the coin so there is no seam. Its tip is the box's bottom centre
+   (27px + 7px = the 34px height). */
+.phone-map-pin__tail {
+  position: absolute;
+  top: 27px;
+  left: 9px;
+  width: 10px;
+  height: 7px;
+  background: var(--pin-rim);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transition: background-color 120ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .phone-map-pin,
+  .phone-map-pin__coin,
+  .phone-map-pin__tail {
+    transition: none;
+  }
+}

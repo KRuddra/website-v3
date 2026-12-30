@@ -1,0 +1,740 @@
+/* In-phone Maps screen. Sizes are CSS px inside the 300x650 phone screen.
+   Layout: the map is the top 374px, the sheet the bottom 276px, side by side (see MAPS_SCREEN in
+   lib/phoneLayout.ts). Nothing of ours is ever drawn over the bottom 40px of the map, where
+   Google's logo and terms strip live. No pointer-style declarations: the site's dot grows over
+   buttons by itself, and Google's own pointer shows over the map canvas only. */
+
+.theme {
+  --maps-ink: #202124;
+  --maps-ink-2: #3c4043;
+  --maps-muted: #5f6368;
+  --maps-line: #dadce0;
+  --maps-hover: #f1f3f4;
+  --maps-sel-bg: #e8f0fe;
+  --maps-sel-ink: #174ea6;
+  --maps-accent: #1967d2;
+  --maps-panel: #e8eaed;
+  --maps-grid: #dde0e4;
+  --maps-elev: 0 1px 2px rgba(60, 64, 67, 0.3), 0 2px 6px 2px rgba(60, 64, 67, 0.15);
+  --maps-elev-chip: 0 1px 2px rgba(60, 64, 67, 0.3);
+  /* Theme for the shared app-screen shell. */
+  --app-bg: #ffffff;
+  --app-text: #202124;
+  --app-focus: #1967d2;
+  --app-rule: #dadce0;
+  --app-pill: #202124;
+  font-synthesis: none;
+}
+
+/* The shell's .pages box is the parent. */
+.screen {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---- Map region (Google's canvas) ---- */
+.mapRegion {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 374px;
+  background: var(--maps-panel);
+}
+
+.mapHost {
+  position: absolute;
+  inset: 0;
+}
+
+/* Our own reset and zoom buttons, where Google's zoom control would be: one radius family
+   (a 36px circle, and a 36px-wide capsule), clear of the bottom 40px attribution band. */
+.mapControls {
+  position: absolute;
+  right: 12px;
+  bottom: 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.zoomGroup {
+  display: flex;
+  flex-direction: column;
+  width: 36px;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: var(--maps-elev-chip), 0 1px 3px 1px rgba(60, 64, 67, 0.15);
+}
+
+.mapControl {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  background: #fff;
+  color: var(--maps-ink-2);
+  box-shadow: var(--maps-elev-chip), 0 1px 3px 1px rgba(60, 64, 67, 0.15);
+  appearance: none;
+  transition:
+    background-color 120ms ease-out,
+    transform 80ms ease-out;
+}
+
+/* A 44px-wide touch target around the 36px button. */
+.mapControl::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -4px;
+  right: -4px;
+}
+
+.mapControl:active {
+  transform: scale(0.96);
+}
+
+@media (hover: hover) {
+  .mapControl:hover {
+    background: #f8f9fa;
+  }
+}
+
+/* Inside the capsule the buttons share its shadow and shape; they darken on press, they do not scale. */
+.zoomGroup .mapControl {
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.zoomGroup .mapControl:first-child {
+  border-radius: 18px 18px 0 0;
+}
+
+.zoomGroup .mapControl:last-child {
+  border-radius: 0 0 18px 18px;
+}
+
+.zoomGroup .mapControl:active {
+  transform: none;
+  background: var(--maps-hover);
+}
+
+/* The hairline between + and −, inset 8px each side. */
+.zoomGroup .mapControl + .mapControl::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 8px;
+  right: 8px;
+  height: 1px;
+  background: var(--maps-line);
+}
+
+.mapControl:focus-visible {
+  outline: 2px solid var(--maps-ink);
+  outline-offset: 2px;
+}
+
+/* ---- Status panels (loading, no key, failure) ---- */
+.panel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 374px;
+  z-index: 1;
+  overflow: hidden;
+  background-color: var(--maps-panel);
+  background-image:
+    linear-gradient(var(--maps-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--maps-grid) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.panel:focus-visible {
+  outline-offset: -2px;
+}
+
+.loading,
+.failCard {
+  position: absolute;
+  left: 50%;
+  top: 232px;
+  transform: translate(-50%, -50%);
+}
+
+.loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.spinner {
+  width: 20px;
+  height: 20px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 2px solid var(--maps-line);
+  border-top-color: var(--maps-muted);
+  animation: spin 700ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.loadingText {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--maps-muted);
+}
+
+.failCard {
+  box-sizing: border-box;
+  width: 236px;
+  padding: 16px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: var(--maps-elev);
+  text-align: center;
+}
+
+.failIcon {
+  display: flex;
+  justify-content: center;
+  color: var(--maps-muted);
+}
+
+.failTitle {
+  margin: 8px 0 0;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--maps-ink);
+}
+
+.failBody {
+  margin: 2px 0 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--maps-muted);
+}
+
+.retry {
+  height: 36px;
+  margin: 12px 0 0;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--maps-accent);
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  appearance: none;
+  transition:
+    background-color 120ms ease-out,
+    transform 80ms ease-out;
+}
+
+@media (hover: hover) {
+  .retry:hover {
+    background: #1557b0;
+  }
+}
+
+.retry:active {
+  transform: scale(0.98);
+}
+
+/* Sketch map */
+/* The box is the pin's 28x34; its tail tip, the bottom centre, sits on the point. */
+.sketchPin {
+  position: absolute;
+  display: block;
+  width: 28px;
+  height: 34px;
+  transform: translate(-50%, -100%);
+  pointer-events: none;
+}
+
+.sketchPin[data-selected="true"] {
+  z-index: 1;
+}
+
+.caption {
+  position: absolute;
+  left: 12px;
+  top: 292px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: #fff;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--maps-muted);
+}
+
+/* ---- Top scrim, back button, chips ---- */
+.scrim {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 40px;
+  z-index: 2;
+  background: linear-gradient(rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0));
+  pointer-events: none;
+}
+
+/* The back button and the chips are one row at top 44: 32 + 4 chips + 4 gaps of 6px. */
+.back {
+  position: absolute;
+  top: 44px;
+  left: 12px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: var(--maps-elev-chip);
+  color: var(--maps-ink-2);
+  font: inherit;
+  appearance: none;
+  transition:
+    background-color 120ms ease-out,
+    transform 80ms ease-out;
+}
+
+/* A 44px touch target around the 32px circle. */
+.back::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+}
+
+@media (hover: hover) {
+  .back:hover {
+    background: #f8f9fa;
+  }
+}
+
+.back:active {
+  transform: scale(0.96);
+}
+
+.back:focus-visible,
+.chip:focus-visible {
+  outline: 2px solid var(--maps-ink);
+  outline-offset: 2px;
+}
+
+.chips {
+  position: absolute;
+  top: 44px;
+  left: 50px;
+  right: 12px;
+  z-index: 3;
+  display: flex;
+  gap: 6px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 32px;
+  margin: 0;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: var(--maps-elev-chip);
+  color: var(--maps-ink-2);
+  font: inherit;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  white-space: nowrap;
+  appearance: none;
+  transition:
+    background-color 120ms ease-out,
+    box-shadow 120ms ease-out,
+    color 120ms ease-out,
+    transform 80ms ease-out;
+}
+
+.chip[aria-pressed="true"] {
+  background: var(--maps-sel-bg);
+  color: var(--maps-sel-ink);
+  box-shadow:
+    var(--maps-elev-chip),
+    inset 0 0 0 1px var(--maps-accent);
+}
+
+@media (hover: hover) {
+  .chip:hover {
+    background: var(--maps-hover);
+  }
+
+  .chip[aria-pressed="true"]:hover {
+    background: #d2e3fc;
+  }
+}
+
+.chip:active {
+  transform: scale(0.97);
+}
+
+/* ---- Sheet: starts exactly where the map ends ---- */
+/* A soft upward shadow replaces the old top rule. It is paint only: it never blocks the map's
+   logo or terms strip beneath it. The heading and count are the sheet's header above the scroller. */
+.sheet {
+  position: absolute;
+  top: 374px;
+  left: 0;
+  right: 0;
+  height: 276px;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  background: #fff;
+  box-shadow:
+    0 -1px 0 rgba(60, 64, 67, 0.08),
+    0 -6px 16px rgba(60, 64, 67, 0.08);
+}
+
+.sheetHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex: none;
+  box-sizing: border-box;
+  height: 40px;
+  padding: 14px 16px 6px;
+}
+
+.sheetTitle {
+  margin: 0;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--maps-ink);
+}
+
+.sheetCount {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--maps-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.scroller {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  /* Clears the home indicator. */
+  padding-bottom: 28px;
+}
+
+.scroller::-webkit-scrollbar {
+  display: none;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0 0 8px;
+  list-style: none;
+  animation: fadeIn 140ms ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 20px;
+  align-items: start;
+  column-gap: 10px;
+  box-sizing: border-box;
+  width: calc(100% - 16px);
+  margin: 0 8px;
+  padding: 8px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--maps-ink);
+  font: inherit;
+  text-align: left;
+  appearance: none;
+  transition: background-color 120ms ease;
+}
+
+@media (hover: hover) {
+  .row:hover {
+    background: #f8f9fa;
+  }
+}
+
+/* Declared after :hover so a selected row keeps its own grey under the pointer. */
+.row[aria-pressed="true"] {
+  background: var(--maps-hover);
+}
+
+.row:focus-visible {
+  outline: 2px solid var(--maps-ink);
+  outline-offset: -2px;
+}
+
+/* The place's logo, or its category glyph on a filled tile (the fill is set inline from PIN_COLORS). */
+.tile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  border-radius: 10px;
+  color: #fff;
+}
+
+.tileLogo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* A hairline drawn over the logo, so dark and light logos both have an edge. */
+.tile[data-logo="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+/* 1px of top padding centres the 20px and 18px lines on the 40px tile. */
+.rowText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding-top: 1px;
+}
+
+.rowName,
+.rowRole {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.rowName {
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--maps-ink);
+}
+
+.rowRole {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--maps-ink-2);
+}
+
+/* 20px chevron, centred on the 40px tile; turns over when the row is open. */
+.chevron {
+  display: flex;
+  margin-top: 10px;
+  color: var(--maps-muted);
+  transition: transform 220ms cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+.row[aria-pressed="true"] .chevron {
+  transform: rotate(180deg);
+}
+
+/* The details open under the role when the row is selected. They span the text and chevron
+   columns, so the place sits at the text's left edge and the dates end under the chevron. */
+.details {
+  grid-column: 2 / -1;
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows 220ms cubic-bezier(0.77, 0, 0.175, 1),
+    visibility 220ms;
+}
+
+.details[data-open="true"] {
+  grid-template-rows: 1fr;
+  visibility: visible;
+}
+
+.detailsInner {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.facts {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
+  white-space: nowrap;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--maps-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The dates always show whole; a long city gives way first. */
+.facts > :first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.facts > :last-child:not(:first-child) {
+  flex: none;
+}
+
+.detail {
+  display: -webkit-box;
+  margin-top: 2px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  text-wrap: balance;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--maps-ink-2);
+}
+
+/* ---- Empty filter result ---- */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 24px 24px 0;
+  text-align: center;
+}
+
+.emptyGlyph {
+  display: flex;
+  color: var(--maps-muted);
+}
+
+.emptyTitle {
+  margin: 0;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--maps-ink);
+}
+
+.emptyBody {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--maps-muted);
+}
+
+.emptyButton {
+  height: 36px;
+  margin: 0;
+  padding: 0 16px;
+  border: 1px solid var(--maps-line);
+  border-radius: 18px;
+  background: #fff;
+  color: var(--maps-accent);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  appearance: none;
+}
+
+@media (hover: hover) {
+  .emptyButton:hover {
+    background: var(--maps-hover);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+
+  .list {
+    animation: none;
+  }
+
+  .retry,
+  .back,
+  .chip,
+  .mapControl,
+  .row,
+  .chevron,
+  .details {
+    transition: none;
+  }
+
+  .retry:active,
+  .back:active,
+  .chip:active,
+  .mapControl:active {
+    transform: none;
+  }
+}

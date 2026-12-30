@@ -1,0 +1,201 @@
+/* In-phone Instagram screen. Sizes are CSS px inside the 300x650 phone screen. */
+
+.theme {
+  --ig-text-2: #9ba4af;
+  --ig-blue: #425bf6;
+  --ig-tab-on: #7d8182;
+  --ig-tab-off: #525a61;
+  --ig-avatar-bg: #ebecee;
+  --ig-avatar-fg: #7d848f;
+  /* Theme for the shared app-screen shell. */
+  --app-bg: #0a0f13;
+  --app-text: #eff1f1;
+  --app-focus: #8ca0ff;
+  --app-rule: rgba(255, 255, 255, 0.12);
+  --app-pill: rgba(255, 255, 255, 0.9);
+  font-synthesis: none;
+}
+
+/* ---- Top bar ---- */
+.username {
+  min-width: 0;
+  margin: 0;
+  padding-left: 4px;
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--app-text);
+}
+
+.more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4.5px;
+  color: var(--app-text);
+}
+
+.dot {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* ---- Header ---- */
+.header {
+  padding: 10px 12px 0;
+  color: var(--app-text);
+}
+
+.identity {
+  display: flex;
+  align-items: flex-start;
+}
+
+.avatar {
+  flex: none;
+  width: 66px;
+  height: 66px;
+}
+
+.summary {
+  min-width: 0;
+  margin: 5px 0 0 17px;
+}
+
+.name {
+  margin: 0;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 14px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: 56px 73px 1fr;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stat {
+  min-width: 0;
+}
+
+.statNumber {
+  display: block;
+  font-size: 12.9px;
+  font-weight: 600;
+  line-height: 16px;
+}
+
+.statLabel {
+  display: block;
+  font-size: 10.7px;
+  font-weight: 400;
+  line-height: 13px;
+}
+
+.bio {
+  margin: 9px 0 0;
+  font-size: 10.8px;
+  font-weight: 400;
+  line-height: 14px;
+  white-space: pre-line;
+}
+
+.follow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 24px;
+  margin-top: 12px;
+  border-radius: 7px;
+  background: var(--ig-blue);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* ---- Tabs (decorative) ---- */
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  height: 36px;
+  margin-top: 6px;
+}
+
+.tab {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  padding-top: 13px;
+  box-sizing: border-box;
+}
+
+.tabSelected {
+  color: var(--ig-tab-on);
+}
+
+.tabSelected::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 48px;
+  height: 1.5px;
+  transform: translateX(-50%);
+  background: var(--ig-tab-on);
+}
+
+.tabIdle {
+  color: var(--ig-tab-off);
+}
+
+/* ---- Private notice ---- */
+.notice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 44px;
+  color: var(--app-text);
+  text-align: center;
+}
+
+.lockRing {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 66px;
+  height: 66px;
+  border: 1.25px solid var(--app-text);
+  border-radius: 50%;
+}
+
+.noticeTitle {
+  margin: 14px 0 0;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 21px;
+}
+
+.noticeText {
+  max-width: 204px;
+  margin: 10px 0 0;
+  color: var(--ig-text-2);
+  font-size: 10.8px;
+  font-weight: 400;
+  line-height: 13.5px;
+}
+
+.follow:focus-visible {
+  outline: 2px solid var(--app-focus);
+  outline-offset: 2px;
+}

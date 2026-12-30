@@ -1,0 +1,193 @@
+/*
+ * Shell shared by the in-phone app screens (LinkedIn, Discord, Instagram, Notes). Sizes are CSS px
+ * inside the 300x650 phone screen. A screen's theme class supplies the colours:
+ * --app-bg, --app-text, --app-focus, --app-rule, --app-pill.
+ */
+
+.root {
+  position: absolute;
+  inset: 0;
+  z-index: var(--app-z);
+  display: flex;
+  flex-direction: column;
+  background: var(--app-bg);
+  color: var(--app-text);
+  font-family: var(--app-font);
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+  transform-origin: var(--app-ox) var(--app-oy);
+  /* Start state: the size and corner of the app icon it grows from. */
+  transform: scale(var(--app-start-scale));
+  border-radius: var(--app-start-radius);
+  opacity: 0;
+  transition:
+    transform var(--app-close-ms) var(--app-close-ease),
+    border-radius var(--app-close-ms) var(--app-close-ease),
+    opacity var(--app-fade-out-ms) ease-in var(--app-fade-out-delay);
+}
+
+.root[data-phase="opening"],
+.root[data-phase="closing"] {
+  will-change: transform, opacity;
+}
+
+.root[data-phase="open"] {
+  transform: scale(1);
+  border-radius: var(--app-end-radius);
+  opacity: 1;
+  transition:
+    transform var(--app-open-ms) var(--app-open-ease),
+    border-radius var(--app-open-ms) var(--app-open-ease),
+    opacity var(--app-fade-in-ms) ease-out;
+}
+
+.root a:focus-visible,
+.root button:focus-visible,
+.scroll:focus-visible {
+  outline: 2px solid var(--app-focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root,
+  .root[data-phase="open"] {
+    transform: none;
+    border-radius: var(--app-end-radius);
+    transition: opacity var(--app-reduced-ms) linear;
+  }
+}
+
+/* ---- Top bar ---- */
+.topBar {
+  flex: none;
+  box-sizing: border-box;
+  height: calc(var(--app-clearance) + var(--app-nav) + 1px);
+  padding-top: var(--app-clearance);
+  background: var(--app-bg);
+  border-bottom: 1px solid transparent;
+}
+
+.topBar[data-ruled="true"] {
+  border-bottom-color: var(--app-rule);
+}
+
+.nav {
+  display: grid;
+  grid-template-columns: 52px 1fr 52px;
+  height: var(--app-nav);
+  align-items: center;
+}
+
+.navButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  margin: 0 0 0 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--app-text);
+  font: inherit;
+  text-decoration: none;
+  appearance: none;
+}
+
+.nav .navButton:last-child {
+  margin: 0;
+}
+
+.root .navButton:focus-visible {
+  outline-offset: -2px;
+}
+
+.navTitle {
+  min-width: 0;
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0;
+  transition: opacity 120ms linear;
+}
+
+.navTitle[data-visible="true"] {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navTitle {
+    transition: none;
+  }
+}
+
+/* ---- Scroll area ---- */
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 28px;
+}
+
+.scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.scroll:focus-visible {
+  outline-offset: -2px;
+}
+
+.bottomFade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 28px;
+  background: linear-gradient(transparent, var(--app-bg));
+  pointer-events: none;
+}
+
+.homeIndicator {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: 106px;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  appearance: none;
+}
+
+/* Sits on the screen's bottom edge, so keep the ring inside it. */
+.root .homeIndicator:focus-visible {
+  outline-offset: -2px;
+}
+
+.homePill {
+  position: absolute;
+  left: 0;
+  bottom: 6px;
+  width: 106px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--app-pill);
+}
+
+/* chrome="pages": the screen's content owns its bars and scroll areas. */
+.pages {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}

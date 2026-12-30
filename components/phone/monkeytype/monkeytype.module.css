@@ -1,0 +1,638 @@
+/* In-phone Monkeytype screen. Sizes are CSS px inside the 300x650 phone screen. No `cursor` declarations:
+   the site's dot cursor grows over links and buttons by itself. */
+
+.theme {
+  --mt-card: #2c2e31;
+  --mt-accent: #e2b714;
+  --mt-sub: #646669;
+  --mt-sub-text: #a0a2a4;
+  --mt-error: #ca4754;
+  --mt-error-text: #e87c86;
+  /* Theme for the shared app-screen shell. */
+  --app-bg: #323437;
+  --app-text: #d1d0c5;
+  --app-focus: #e2b714;
+  --app-rule: rgba(209, 208, 197, 0.12);
+  --app-pill: rgba(209, 208, 197, 0.9);
+  letter-spacing: 0;
+  text-transform: lowercase;
+  font-synthesis: none;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---- Top bar ---- */
+.bar {
+  flex: none;
+  box-sizing: border-box;
+  height: calc(var(--app-clearance) + var(--app-nav) + 1px);
+  padding-top: var(--app-clearance);
+  background: var(--app-bg);
+  border-bottom: 1px solid transparent;
+}
+
+.bar[data-ruled="true"] {
+  border-bottom-color: var(--app-rule);
+}
+
+.nav {
+  display: grid;
+  grid-template-columns: 52px 1fr 52px;
+  height: var(--app-nav);
+  align-items: center;
+}
+
+.backButton,
+.linkButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--app-text);
+  font: inherit;
+  text-decoration: none;
+  appearance: none;
+}
+
+.backButton {
+  margin: 0 0 0 6.5px;
+}
+
+.linkButton {
+  margin: 0;
+}
+
+.backCircle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 33px;
+  height: 33px;
+  border-radius: 50%;
+  background: var(--mt-card);
+}
+
+.theme .backButton:focus-visible,
+.theme .linkButton:focus-visible {
+  outline: 2px solid var(--app-focus);
+  outline-offset: -2px;
+}
+
+.barTitle {
+  min-width: 0;
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 500;
+}
+
+/* ---- Content ---- */
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px 12px 0;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  min-width: 0;
+}
+
+.endSpacer {
+  height: 8px;
+}
+
+.label,
+.meta,
+.sectionLabel {
+  margin: 0;
+  font-size: 10px;
+  line-height: 14px;
+  font-weight: 400;
+  color: var(--mt-sub-text);
+}
+
+.axisText,
+.axisSvgText {
+  font-size: 9px;
+  line-height: 12px;
+  font-weight: 400;
+  color: var(--mt-sub-text);
+}
+
+.axisSvgText {
+  fill: var(--mt-sub-text);
+}
+
+.smallValue {
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 400;
+  color: var(--app-text);
+}
+
+p.smallValue {
+  margin: 0;
+}
+
+.smallValue13 {
+  margin: 0;
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 400;
+  color: var(--app-text);
+}
+
+.errorText {
+  color: var(--mt-error-text);
+}
+
+.bigAccent,
+.bigText {
+  display: block;
+  font-size: 32px;
+  line-height: 36px;
+  font-weight: 300;
+  color: var(--mt-accent);
+}
+
+.bigText {
+  color: var(--app-text);
+}
+
+.headline,
+.streaks,
+.chars,
+.headline dd,
+.streaks dd,
+.chars dd {
+  margin: 0;
+}
+
+/* ---- Profile header ---- */
+.profileCard {
+  box-sizing: border-box;
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--mt-card);
+}
+
+.profileTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.profileName {
+  min-width: 0;
+}
+
+.name {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 500;
+  color: var(--app-text);
+}
+
+.level {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex: none;
+}
+
+.xp {
+  margin-top: 10px;
+}
+
+.xpTrack {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--app-bg);
+}
+
+.xpFill {
+  height: 100%;
+  border-radius: 3px;
+  background: var(--mt-accent);
+  transform-origin: left center;
+  animation: xp-fill 300ms ease-out;
+}
+
+@keyframes xp-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.xpCaption {
+  margin: 4px 0 0;
+  text-align: right;
+  font-size: 10px;
+  line-height: 14px;
+  color: var(--mt-sub-text);
+}
+
+.streaks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--app-rule);
+}
+
+/* ---- Headline stats ---- */
+.headline {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.4fr;
+  gap: 8px;
+}
+
+.headline dt {
+  display: block;
+}
+
+.stat {
+  font-size: 20px;
+  line-height: 24px;
+  font-weight: 300;
+  color: var(--app-text);
+}
+
+/* ---- Personal bests ---- */
+.pbGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pbHeading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.pbGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pbCell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 8px 4px;
+  border-radius: 6px;
+  background: var(--mt-card);
+  text-align: center;
+}
+
+.pbWpm {
+  font-size: 20px;
+  line-height: 24px;
+  font-weight: 300;
+  color: var(--mt-accent);
+}
+
+.pbMissing {
+  color: var(--mt-sub);
+}
+
+/* ---- Leaderboards ---- */
+.rankGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rankCell {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--mt-card);
+}
+
+.rank {
+  font-size: 18px;
+  line-height: 22px;
+  font-weight: 300;
+  color: var(--app-text);
+  white-space: nowrap;
+}
+
+.rankPercent {
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--mt-accent);
+}
+
+/* ---- Activity heatmap ---- */
+.heatmap {
+  position: relative;
+  width: 276px;
+}
+
+.months {
+  position: relative;
+  height: 12px;
+  margin: 0 0 4px 18px;
+}
+
+.months span {
+  position: absolute;
+  top: 0;
+  white-space: nowrap;
+}
+
+.heatBody {
+  display: flex;
+  gap: 0;
+}
+
+.weekdays {
+  display: grid;
+  grid-template-rows: repeat(7, 8px);
+  row-gap: 2px;
+  width: 18px;
+  flex: none;
+}
+
+.weekdays span {
+  line-height: 8px;
+  white-space: nowrap;
+}
+
+.weekdays span:nth-child(1) {
+  grid-row: 2;
+}
+
+.weekdays span:nth-child(2) {
+  grid-row: 4;
+}
+
+.weekdays span:nth-child(3) {
+  grid-row: 6;
+}
+
+.heatGrid {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, 8px);
+  grid-auto-columns: 8px;
+  gap: 2px;
+}
+
+.heatCell {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--mt-card);
+}
+
+.heatCell[data-empty="true"] {
+  background: none;
+}
+
+.heatCell[data-step="1"] {
+  background: #5a5029;
+}
+
+.heatCell[data-step="2"] {
+  background: #877323;
+}
+
+.heatCell[data-step="3"] {
+  background: #b5951b;
+}
+
+.heatCell[data-step="4"] {
+  background: #e2b714;
+}
+
+.heatFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.legend .axisText {
+  margin: 0 3px;
+}
+
+/* ---- Last test ---- */
+.card {
+  box-sizing: border-box;
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--mt-card);
+}
+
+.lastHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.lastBig {
+  display: flex;
+  gap: 24px;
+  margin-top: 4px;
+}
+
+.lastBig .label {
+  display: block;
+}
+
+.lastRow {
+  display: flex;
+  gap: 16px;
+  margin: 10px 0 0;
+  font-size: 13px;
+  line-height: 16px;
+  color: var(--app-text);
+}
+
+.chars {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  margin-top: 10px;
+}
+
+.chart {
+  margin-top: 12px;
+}
+
+.chartSvg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.gridline {
+  fill: none;
+  stroke: var(--mt-sub);
+  stroke-opacity: 0.4;
+  stroke-width: 1;
+}
+
+.wpmLine {
+  fill: none;
+  stroke: var(--mt-accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.rawLine {
+  fill: none;
+  stroke: var(--mt-sub-text);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
+  stroke-linejoin: round;
+}
+
+.errorMark {
+  fill: none;
+  stroke: var(--mt-error);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.chartLegend {
+  display: flex;
+  gap: 12px;
+  margin: 4px 0 0 24px;
+  padding: 0;
+  list-style: none;
+  font-size: 9px;
+  line-height: 12px;
+  color: var(--mt-sub-text);
+}
+
+.chartLegend li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ---- Open button ---- */
+.openButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 40px;
+  border-radius: 8px;
+  background: #e2b714;
+  color: #323437;
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color 120ms linear;
+}
+
+.openButton:hover {
+  background: #ecc53a;
+}
+
+.openButton:active {
+  background: #c9a212;
+}
+
+/* ---- Unavailable ---- */
+.unavailable {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-sizing: border-box;
+  padding: 120px 12px 0;
+  text-align: center;
+}
+
+.unavailableTitle {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--app-text);
+}
+
+.unavailableText {
+  max-width: 220px;
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--mt-sub-text);
+}
+
+.unavailableButton {
+  margin-top: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xpFill {
+    animation: none;
+  }
+
+  .openButton {
+    transition: none;
+  }
+}

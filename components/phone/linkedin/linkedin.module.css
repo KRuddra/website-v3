@@ -1,0 +1,504 @@
+/* In-phone LinkedIn screen. Sizes are CSS px inside the 300x650 phone screen. */
+
+.root {
+  --li-text: rgba(0, 0, 0, 0.9);
+  --li-text-2: rgba(0, 0, 0, 0.6);
+  --li-blue: #0a66c2;
+  --li-band: #f4f2ee;
+  --li-hairline: #e0dfdc;
+  --li-present-bg: #ddf1ea;
+  --li-present-fg: #166a4f;
+  --li-glyph-bg: #e9e5df;
+  --li-glyph-fg: #8a8681;
+  --li-dot: #a8a8a8;
+  --li-line: #d0d0d0;
+  /* Theme for the shared app-screen shell. */
+  --app-bg: #fff;
+  --app-text: var(--li-text);
+  --app-focus: var(--li-blue);
+  --app-rule: var(--li-hairline);
+  --app-pill: rgba(0, 0, 0, 0.9);
+  --li-pad-x: var(--app-pad-x);
+}
+
+.endSpacer {
+  height: 24px;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---- Sections ---- */
+.section {
+  border-top: 6px solid var(--li-band);
+}
+
+.section:first-child {
+  border-top: 0;
+}
+
+.sectionHeading {
+  margin: 0;
+  padding: 8px var(--li-pad-x) 9px;
+  font-size: 15.5px;
+  line-height: 19px;
+  font-weight: 600;
+}
+
+.showAll {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 37px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--li-hairline);
+  background: none;
+  color: var(--li-text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  appearance: none;
+}
+
+.root .showAll:focus-visible {
+  outline-offset: -2px;
+}
+
+.arrowUp {
+  transform: rotate(180deg);
+}
+
+/* ---- Header ---- */
+.header {
+  padding-bottom: 16px;
+}
+
+.banner {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1179 / 290;
+  object-fit: cover;
+}
+
+.avatar {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  width: 80px;
+  height: 80px;
+  margin: -36px 0 0 var(--li-pad-x);
+  border: 3px solid #fff;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #fff;
+}
+
+.headerText {
+  padding: 4px var(--li-pad-x) 0;
+}
+
+.nameRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+}
+
+.name {
+  margin: 0;
+  font-size: 17px;
+  line-height: 21px;
+  font-weight: 600;
+}
+
+.verified {
+  display: inline-flex;
+  align-self: center;
+  margin-left: 6px;
+  color: var(--li-text);
+}
+
+.pronouns {
+  margin-left: 6px;
+  font-size: 10.8px;
+  color: var(--li-text-2);
+}
+
+.headline,
+.school,
+.location,
+.stats {
+  margin: 0;
+}
+
+.headline {
+  margin-top: 3px;
+  font-size: 12.5px;
+  line-height: 16px;
+}
+
+.school {
+  margin-top: 1px;
+  font-size: 11.5px;
+  line-height: 14.5px;
+}
+
+.location {
+  margin-top: 2px;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--li-text-2);
+}
+
+.stats {
+  margin-top: 5px;
+  font-size: 11px;
+  line-height: 14px;
+}
+
+.connections {
+  color: var(--li-blue);
+  font-weight: 600;
+}
+
+.cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-sizing: border-box;
+  height: 30px;
+  margin-top: 12px;
+  border-radius: 15px;
+  background: var(--li-blue);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.root .cta:focus-visible {
+  outline-offset: 2px;
+}
+
+.about {
+  margin: 0;
+  padding: 0 var(--li-pad-x) 14px;
+  font-size: 10.8px;
+  line-height: 12.7px;
+}
+
+/* ---- Entries ---- */
+.listExperience,
+.listCompact,
+.listSkills,
+.cards,
+.roles {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.listExperience {
+  --entry-first-top: 8px;
+  --entry-later-top: 10px;
+}
+
+.listCompact {
+  --entry-first-top: 2px;
+  --entry-later-top: 18px;
+}
+
+.entry {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  column-gap: 7px;
+  margin: 0 var(--li-pad-x);
+  padding: var(--entry-first-top) 0 18px;
+}
+
+.entry + .entry {
+  padding-top: var(--entry-later-top);
+  border-top: 1px solid var(--li-hairline);
+}
+
+.entryBody {
+  position: relative;
+  min-width: 0;
+}
+
+.logo,
+.logoGlyph {
+  display: block;
+  box-sizing: border-box;
+  width: 36px;
+  height: 36px;
+  border-radius: 4px;
+}
+
+.logo {
+  object-fit: contain;
+}
+
+.logoGlyph {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--li-glyph-bg);
+  color: var(--li-glyph-fg);
+}
+
+.title,
+.line,
+.meta,
+.desc {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.title {
+  font-size: 12px;
+  line-height: 14px;
+  font-weight: 600;
+}
+
+.titleWithPill {
+  padding-right: 48px;
+}
+
+.line {
+  font-size: 10.8px;
+  line-height: 13.5px;
+}
+
+.meta {
+  font-size: 10.8px;
+  line-height: 13px;
+  color: var(--li-text-2);
+}
+
+.desc {
+  margin-top: 6px;
+  font-size: 10.8px;
+  line-height: 12.7px;
+}
+
+.preserve {
+  white-space: pre-wrap;
+}
+
+.present {
+  position: absolute;
+  top: 0;
+  right: 0;
+  box-sizing: border-box;
+  height: 13px;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: var(--li-present-bg);
+  color: var(--li-present-fg);
+  font-size: 9.5px;
+  line-height: 13px;
+  font-weight: 600;
+}
+
+/* Grouped roles: a timeline with a dot per role, under the logo column. */
+.roles {
+  grid-column: 1 / -1;
+}
+
+.role {
+  position: relative;
+  padding-left: 50px;
+  margin-top: 8px;
+}
+
+.role + .role {
+  margin-top: 12px;
+}
+
+.role::before {
+  content: "";
+  position: absolute;
+  left: 18.5px;
+  top: 4px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--li-dot);
+}
+
+.role:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 20.75px;
+  top: 16px;
+  bottom: -16px;
+  width: 1.5px;
+  background: var(--li-line);
+}
+
+/* ---- Projects ---- */
+.cards {
+  padding-bottom: 0;
+}
+
+.card {
+  margin: 0 var(--li-pad-x) 8px;
+  padding: 12px 12px 16px;
+  border: 1px solid var(--li-hairline);
+  border-radius: 4px;
+}
+
+.cardImage {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+.cardTitle {
+  margin: 10px 0 0;
+  font-size: 12.5px;
+  line-height: 15.5px;
+  font-weight: 600;
+}
+
+.card .meta {
+  margin-top: 2px;
+}
+
+.note {
+  margin-top: 8px;
+  font-size: 10.8px;
+  line-height: 12.7px;
+}
+
+.noteLine,
+.noteBody {
+  margin: 0;
+}
+
+.noteBody {
+  margin-top: 6px;
+}
+
+.noteBody[hidden] {
+  display: none;
+}
+
+.cardSkills {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  margin: 10px 0 0;
+  font-size: 10.8px;
+  line-height: 13px;
+  font-weight: 600;
+}
+
+.cardSkills svg {
+  flex: none;
+}
+
+.more {
+  position: relative;
+  margin: -6px -4px;
+  padding: 6px 4px;
+  border: 0;
+  background: none;
+  color: var(--li-text-2);
+  font: inherit;
+  font-size: 10.8px;
+  appearance: none;
+}
+
+/* ---- Clamped text (volunteering) ---- */
+.clampWrap {
+  position: relative;
+  margin-top: 8px;
+}
+
+.clampWrap .desc {
+  margin-top: 0;
+}
+
+.clamp {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+/* Keeps the 24px hit area of .more; only the text box is painted white so the padding never hides text above. */
+.moreFloating {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  background: #fff content-box;
+  line-height: 12.7px;
+}
+
+/* Fade from the clamped text into the button. */
+.moreFloating::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  right: calc(100% - 4px);
+  width: 18px;
+  background: linear-gradient(90deg, transparent, #fff);
+  pointer-events: none;
+}
+
+.desc:focus,
+.noteBody:focus {
+  outline: none;
+}
+
+/* ---- Skills ---- */
+.skill {
+  margin: 0 var(--li-pad-x);
+  padding: 8px 0 12px;
+}
+
+.skill + .skill {
+  border-top: 1px solid var(--li-hairline);
+}
+
+.skillPlain {
+  padding-bottom: 8px;
+}
+
+.skillName {
+  margin: 0;
+  font-size: 12px;
+  line-height: 15px;
+  font-weight: 600;
+}
+
+.skillContext {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0 0;
+  font-size: 10.8px;
+  line-height: 14px;
+  color: var(--li-text-2);
+}
+
+.skillContext svg {
+  flex: none;
+}

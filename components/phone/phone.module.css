@@ -1,0 +1,724 @@
+.screenText {
+  position: absolute;
+  margin: 0;
+  white-space: nowrap;
+  color: #fff;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Status bar text: takes the screen's status ink, unlike home-screen labels and widget text. */
+.statusText {
+  color: var(--status-ink, #fff);
+  transition: color 160ms;
+}
+
+/* Fill of the status glyphs that are drawn, not typeset. */
+.statusInk {
+  background: var(--status-ink, #fff);
+  transition: background-color 160ms;
+}
+
+/* The LinkedIn, myBJJ, Claude, Maps and Safari screens are light, so the status bar (only) flips to dark ink while one is open. */
+.screen:has(:is([data-linkedin-screen], [data-mybjj-screen], [data-claude-screen], [data-maps-screen], [data-safari-screen]):not([data-phase="closing"])) {
+  --status-ink: #000;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .statusText,
+  .statusInk {
+    transition: none;
+  }
+}
+
+/* 1px glass rim, bright on the top-left and bottom-right diagonal. */
+.glassRim {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: conic-gradient(
+    from 0deg at 50% 50%,
+    rgba(255, 255, 255, 0.4) 0deg,
+    rgba(255, 255, 255, 0.4) 14deg,
+    rgba(255, 255, 255, 0.06) 30deg,
+    rgba(255, 255, 255, 0.06) 110deg,
+    rgba(255, 255, 255, 0.4) 128deg,
+    rgba(255, 255, 255, 0.4) 196deg,
+    rgba(255, 255, 255, 0.06) 212deg,
+    rgba(255, 255, 255, 0.06) 290deg,
+    rgba(255, 255, 255, 0.4) 305deg,
+    rgba(255, 255, 255, 0.4) 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+
+.glass {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.glassStrong {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.17);
+}
+
+/*
+ * 1px outline for the wide glass shapes (dock, Search pill). Lit on the
+ * top-left and bottom-right, dim on the other two corners, with soft fades
+ * between so no hard line runs round a corner.
+ */
+.glassStrongRim {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: conic-gradient(
+    from 0deg at 50% 50%,
+    rgba(255, 255, 255, 0.34) 0deg,
+    rgba(255, 255, 255, 0.34) 30deg,
+    rgba(255, 255, 255, 0.07) 72deg,
+    rgba(255, 255, 255, 0.07) 90deg,
+    rgba(255, 255, 255, 0.36) 100deg,
+    rgba(255, 255, 255, 0.36) 195deg,
+    rgba(255, 255, 255, 0.07) 248deg,
+    rgba(255, 255, 255, 0.07) 270deg,
+    rgba(255, 255, 255, 0.34) 280deg,
+    rgba(255, 255, 255, 0.34) 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+
+.frameShadow {
+  position: relative;
+  flex: none;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.15));
+  transition: transform 150ms ease-out;
+}
+
+/* The phone lifts by 1% while the pointer is over it. */
+.frameShadow:hover {
+  transform: scale(1.01);
+}
+
+/* Hovering the "tap around" link gives the phone a short shake. */
+.stage:has(.tapAround:hover) .frameShadow {
+  animation: phoneShake 500ms ease-in-out;
+}
+
+@keyframes phoneShake {
+  0% {
+    transform: scale(1) rotate(0deg);
+  }
+  20% {
+    transform: scale(1.01) rotate(-0.5deg);
+  }
+  40% {
+    transform: scale(1.01) rotate(0.5deg);
+  }
+  60% {
+    transform: scale(1.01) rotate(-0.5deg);
+  }
+  80% {
+    transform: scale(1.01) rotate(0.5deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+/*
+ * Hover regions. Pointing at one leaves it clear and dims all the others, so
+ * the app under the pointer stands out. The dim fades in and out over 300ms;
+ * the hovered region clears at once.
+ */
+.tap {
+  position: absolute;
+  z-index: 10;
+}
+
+/* The dim layers (TapDim.tsx): shown while any region is hovered, cut to the other regions. */
+.tapDim {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  opacity: 0;
+  pointer-events: none;
+  /* Leaving the phone, the shape waits for the fade to end, so the region that was hovered
+     stays clear instead of flashing dim. */
+  transition:
+    opacity 300ms ease-out,
+    clip-path 0ms linear 300ms;
+}
+
+/* Hovered: the shape follows the pointer at once; the dim fades in. */
+.screen:has(.tap:hover) .tapDim {
+  opacity: 0.7;
+  transition:
+    opacity 300ms ease-out,
+    clip-path 0ms;
+}
+
+/* An interactive hover region: a button with the look of a plain region. */
+.tapButton {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  appearance: none;
+  outline: none;
+}
+
+/* Focus ring around the tile inside the region, not around the whole cell. */
+.tapButton:focus-visible::after {
+  content: "";
+  position: absolute;
+  left: var(--tile-x);
+  top: var(--tile-y);
+  width: var(--tile-size);
+  height: var(--tile-size);
+  border-radius: var(--tile-radius);
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.35);
+}
+
+/* A link that is its own hover region (the Spotify widget): a plain, transparent block. */
+.tapLink {
+  display: block;
+  text-decoration: none;
+  outline: none;
+}
+
+/* Focus ring around the widget inside the region. The screen's clip-path only clips at the screen edge, well outside the ring. */
+.tapLink:focus-visible::after {
+  content: "";
+  position: absolute;
+  left: var(--ring-x);
+  top: var(--ring-y);
+  width: var(--ring-width);
+  height: var(--ring-height);
+  border-radius: var(--ring-radius);
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px rgba(0, 0, 0, 0.35);
+}
+
+/* While the Social folder is open, the hover dimming must not show at all. */
+.screen:has([data-folder-overlay]) .tapDim {
+  opacity: 0 !important; /* beats the higher-specificity hover rule above */
+  transition: none;
+}
+
+/* The status bar shows the carrier, not the time, while the Lock Screen is up (it draws its own). */
+.screen:has([data-lock-screen]:not([data-phase="open"])) [data-status-clock] {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frameShadow,
+  .tapDim {
+    transition: none;
+  }
+
+  .frameShadow:hover {
+    transform: none;
+  }
+
+  .stage:has(.tapAround:hover) .frameShadow {
+    animation: none;
+  }
+}
+
+/* Nothing in the phone can be selected (no blue highlight, nothing to copy) or dragged out of
+   it. Fields people type in keep selection, or typing in them would break in Safari. */
+.screen {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.screen :is(img, a, svg) {
+  -webkit-user-drag: none;
+}
+
+.screen :is(input, textarea, [contenteditable]:not([contenteditable="false"])) {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.frame {
+  position: relative;
+  background: #18181a;
+}
+
+/*
+ * 3px outline ring. One even-width band that follows the corner curve, lit
+ * from above: brightest along the top edge, fading round the corners into a
+ * faint grey on the sides and bottom. The gradients span the whole frame and
+ * the clip-path set in PhoneFrame keeps only the squircle ring.
+ */
+.frameRim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.18) 0%,
+      rgba(255, 255, 255, 0.07) 2%,
+      rgba(255, 255, 255, 0.02) 5%,
+      transparent 15%
+    ),
+    linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.08) 0%,
+      rgba(255, 255, 255, 0.02) 1.5%,
+      transparent 6%
+    ),
+    linear-gradient(
+      270deg,
+      rgba(255, 255, 255, 0.06) 0%,
+      rgba(255, 255, 255, 0.02) 1.5%,
+      transparent 6%
+    ),
+    linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.04) 0%,
+      rgba(255, 255, 255, 0.01) 1%,
+      transparent 4%
+    );
+}
+
+.infoLink {
+  color: #fff;
+  text-decoration: none;
+}
+
+/* Inverts on hover: page-brown text on a white block. */
+.infoLink:hover {
+  color: #433526;
+  background-color: #fff;
+}
+
+/*
+ * The text column beside the phone: the design's 0 1 300px, centred against the phone by the hero.
+ * Geist, as the rest of the page chrome (the phone itself keeps Inter).
+ */
+.infoColumn {
+  flex: 0 1 300px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-family: var(--chrome-font);
+}
+
+.infoBody {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.infoParagraph {
+  margin: 0;
+  font-size: 17px;
+  line-height: 25px;
+  color: #a3a3a3;
+}
+
+.infoSocials {
+  display: flex;
+  margin-top: 4px;
+}
+
+/*
+ * Links in the column: white, inverting on hover (page-dark text on a white block), as before.
+ * After .infoLink so it wins on equal specificity; the Open-Meteo credit keeps .infoLink's own hover.
+ */
+.heroLink:hover {
+  color: #111111;
+  background-color: #fff;
+}
+
+.socialLink {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  opacity: var(--social-rest-opacity);
+  transition: opacity 150ms ease-out;
+}
+
+/* Larger hit area than the 36px icon. */
+.socialLink::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+}
+
+.socialLink:hover,
+.socialLink:focus-visible {
+  opacity: 1;
+}
+
+.socialLink:focus-visible,
+.infoLink:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+/* ---- Weather widget ---- */
+/* Two layers share one set of coordinates; the widget sets --fade-ms. */
+.weatherNight {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity var(--fade-ms) ease-out;
+}
+
+.weatherNight[data-night="true"] {
+  opacity: 1;
+}
+
+.weatherLayer {
+  position: absolute;
+  inset: 0;
+}
+
+/* The placeholder fades out, then leaves hit-testing and the accessibility tree. */
+.weatherPlaceholder {
+  transition:
+    opacity var(--fade-ms) ease-out,
+    visibility 0s linear 0s;
+}
+
+.weatherPlaceholder[data-hidden="true"] {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--fade-ms) ease-out,
+    visibility 0s linear var(--fade-ms);
+}
+
+.weatherLive {
+  animation: weatherFadeIn var(--fade-ms) ease-out;
+}
+
+@keyframes weatherFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.weatherNumber {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+/* A text line that may be shorter than its box but never longer: cut, not wrapped. */
+.weatherCut {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.weatherHourColumn {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.weatherHourItem {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  margin: 0;
+  white-space: nowrap;
+  color: #fff;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Hour labels and temperatures: centred, clipped (never an ellipsis) if a locale makes them long. */
+.weatherHourText {
+  display: block;
+  overflow: hidden;
+  text-align: center;
+  text-overflow: clip;
+}
+
+/* "Weather data by Open-Meteo" under the phone. Its space is always reserved. */
+.attribution {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  text-align: center;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--fade-ms) ease-out,
+    visibility 0s linear var(--fade-ms);
+}
+
+.attribution[data-live="true"] {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity var(--fade-ms) ease-out,
+    visibility 0s linear 0s;
+}
+
+/* After .infoLink so it sets the resting colour; .infoLink:hover (more specific) still inverts it. */
+.attributionLink {
+  display: inline-block;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .weatherNight,
+  .weatherPlaceholder,
+  .weatherPlaceholder[data-hidden="true"],
+  .attribution,
+  .attribution[data-live="true"] {
+    transition: none;
+  }
+
+  .weatherLive {
+    animation: none;
+  }
+}
+
+/* ---- Open Social folder ---- */
+/* Closed look is the base; [data-phase="open"] is the open look. The transition
+   that plays is the one on the state being entered. */
+.folderOverlay {
+  position: absolute;
+  inset: 0;
+  z-index: var(--overlay-z);
+  outline: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+.folderOverlay[data-phase="closing"] {
+  pointer-events: none;
+}
+
+.folderBackdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--backdrop-color);
+  opacity: 0;
+  -webkit-backdrop-filter: blur(0px);
+  backdrop-filter: blur(0px);
+  transition:
+    opacity var(--close-ms) var(--close-ease),
+    -webkit-backdrop-filter var(--close-ms) var(--close-ease),
+    backdrop-filter var(--close-ms) var(--close-ease);
+}
+
+.folderOverlay[data-phase="open"] .folderBackdrop {
+  opacity: 1;
+  -webkit-backdrop-filter: blur(var(--backdrop-blur));
+  backdrop-filter: blur(var(--backdrop-blur));
+  transition:
+    opacity var(--open-ms) var(--open-ease),
+    -webkit-backdrop-filter var(--open-ms) var(--open-ease),
+    backdrop-filter var(--open-ms) var(--open-ease);
+}
+
+.folderTitle {
+  position: absolute;
+  margin: 0;
+  text-align: center;
+  white-space: nowrap;
+  color: #fff;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--close-ms) var(--close-ease);
+}
+
+.folderOverlay[data-phase="open"] .folderTitle {
+  opacity: 1;
+  transition: opacity var(--title-ms) var(--open-ease) var(--title-delay);
+}
+
+.folderPanel {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.17);
+  -webkit-backdrop-filter: blur(var(--panel-blur));
+  backdrop-filter: blur(var(--panel-blur));
+  opacity: 0;
+  transform: scale(var(--start-scale));
+  transition:
+    transform var(--close-ms) var(--close-ease),
+    opacity var(--close-ms) var(--close-ease);
+}
+
+.folderOverlay[data-phase="open"] .folderPanel {
+  opacity: 1;
+  transform: scale(1);
+  transition:
+    transform var(--open-ms) var(--open-ease),
+    opacity var(--open-ms) var(--open-ease);
+}
+
+.folderItem {
+  display: block;
+  color: #fff;
+  text-decoration: none;
+  outline: none;
+}
+
+/* A button that looks like the link items. */
+.folderItemButton {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  appearance: none;
+}
+
+.folderItemLabel {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.folderItem:focus-visible > img {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* No scale, no blur animation: static blur, opacity fades only. */
+  .folderBackdrop,
+  .folderOverlay[data-phase="open"] .folderBackdrop {
+    -webkit-backdrop-filter: blur(var(--backdrop-blur));
+    backdrop-filter: blur(var(--backdrop-blur));
+    transition: opacity var(--reduced-ms) linear;
+  }
+
+  .folderTitle,
+  .folderOverlay[data-phase="open"] .folderTitle {
+    transition: opacity var(--reduced-ms) linear;
+  }
+
+  .folderPanel,
+  .folderOverlay[data-phase="open"] .folderPanel {
+    transform: none;
+    transition: opacity var(--reduced-ms) linear;
+  }
+}
+
+/* ---- Spotify widget ---- */
+.spotifyArt {
+  overflow: hidden;
+}
+
+.spotifyArtImg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity var(--fade-ms) ease-out;
+}
+
+.spotifyArtImg[data-visible="true"] {
+  opacity: 1;
+}
+
+.spotifyText {
+  position: absolute;
+  margin: 0;
+  color: #fff;
+  -webkit-font-smoothing: antialiased;
+}
+
+.spotifyTitle {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-weight: 700;
+  color: #fff;
+}
+
+.spotifyArtist {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.spotifyFade {
+  animation: spotifyFadeIn var(--fade-ms) ease-out;
+}
+
+@keyframes spotifyFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spotifyArtImg {
+    transition: none;
+  }
+
+  .spotifyFade {
+    animation: none;
+  }
+}
+
+/*
+ * The site's dot cursor (.cursor-dot) shows here too, always white: the page is dark
+ * brown in both site themes, so the light theme's dark dot would disappear. A faint
+ * dark ring keeps the white dot visible on the white surfaces inside the phone
+ * (LinkedIn, the GitHub widget) without changing its colour. Scoped to this route by
+ * :has(.stage), so other routes (including after client navigation) are untouched.
+ * The hover rule keeps the site's 75% opacity. `body` is in the selector so the
+ * specificity beats `html.dark .cursor-dot.is-hovering` regardless of stylesheet order.
+ */
+:global(html):has(.stage) :global(body) :global(.cursor-dot) {
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.22), 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+:global(html):has(.stage) :global(body) :global(.cursor-dot.is-hovering) {
+  background: rgba(255, 255, 255, 0.75);
+}

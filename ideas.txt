@@ -1,0 +1,148 @@
+⚓ Yacht / Ocean Themed Portfolio — Feature List
+
+🌊 Core Theme Direction
+Yacht club luxury + ocean / marina aesthetic
+Minimal, clean UI with subtle immersive interactions
+“Sunlit yacht deck (light mode)” + “night marina (dark mode)”
+Teal = brand identity (ocean light)
+Brown = material accent (wood / leather)
+Cream / deep ocean backgrounds depending on theme
+
+
+🌤️ 🌙 COLOUR THEME SECTION:
+Light Theme (Sunlit Yacht Deck):
+Background: soft cream / linen tone
+Clean white cards / surfaces
+Deep teal as primary accent
+Dark brown used for subtle material accents
+Calm, airy, editorial luxury feel
+
+Background:      #F4F1EC   (linen sailcloth / soft cream)
+Surface:         #FFFFFF   (clean panels / cards)
+Primary Teal:    #165D6A   (marina teal / brand identity)
+Accent Brown:    #2F1E14   (wood / leather detail)
+Text Primary:    #111827   (deep navy-black)
+Text Muted:      #6B7280   (weathered gray)
+Optional Gold:   #C2A878   (brass highlight)
+https://www.figma.com/color-palette-generator/?colors=F4F1EC-FFFFFF-165D6A-2F1E14-111827-6B7280-C2A878
+
+Dark Theme (Night Marina):
+Deep ocean black / blue background
+Slightly lighter dark surfaces for cards
+Teal becomes more “glowing / luminous”
+Brown becomes leather / wood accent
+Soft ivory text (not pure white)
+Foggy muted gray for secondary text
+
+Background:      #0B1215   (deep ocean night)
+Surface:         #111B20   (raised card / cabin panel)
+Primary Teal:    #1B6F78   (slightly glowing marina teal)
+Accent Brown:    #3A2418   (dark leather / wood accent)
+Text Primary:    #E6E2DA   (soft ivory cabin light)
+Text Muted:      #9AA3A1   (fog / distant water tone)
+Optional Gold:   #C2A878   (brass detail)
+https://www.figma.com/color-palette-generator/?colors=0B1215-111B20-1B6F78-3A2418-E6E2DA-9AA3A1-C2A878
+
+🌊 INTERACTIONS AND FEATURES:
+1. Water Loading Screen
+Loading screen where water fills up container
+Acts as signature intro animation: https://www.awwwards.com/inspiration/loading-animation-neoleaf-1
+
+2. Bubble Page Transitions
+Transitions between pages (Home ↔ Projects)
+Bubbles rise and dissolve into fog
+Direction-aware movement (based on navigation)
+
+3. Anchor Interaction System
+Anchor drops as a playful interaction
+Can be dragged or interacted with
+“Docking” metaphor for navigation or section landing
+Rope tension effect when interacting
+
+4. Ocean Background Layers
+Subtle ambient ocean environments per section:
+Deep ocean gradient (default)
+Coral reef theme (Projects section)
+Atlantis ruins silhouette (About section)
+Only one environment active at a time
+
+5. Project Cards (Boat / Yacht Concept)
+Cards styled like abstract boats / yachts
+Floating effect on hover (like water buoyancy)
+Teal highlight = navigation light
+Minimal, not literal boat shapes
+
+6. Cursor Effect (Harbor Light Glow)
+Soft glowing teal cursor
+Slight trailing fade like light reflection on water
+Very subtle, not particle-heavy
+
+7. Compass UI Element
+Small compass displayed on site
+Rotates based on scroll direction / interaction
+Navigation metaphor (not strict GPS accuracy)
+
+8. Rope UI Elements
+Rope used as subtle UI structure
+Section headers “hung” from rope
+Knot markers for sections
+Used sparingly for elegance
+
+
+🌊 BACKGROUND IDEAS:
+1. Environmental Depth Feel
+Background becomes darker/deeper as user scrolls
+Simulates moving deeper into ocean
+
+2. Coral Reef UI Accents
+Coral-inspired growth animations for loading/success states
+Subtle reef-like visual texture in certain sections
+
+3. Atlantis / Underwater Ruins Background
+Subtle silhouette backgrounds in About section
+Ancient submerged structure aesthetic
+
+4. Rare Ocean Events (Easter Eggs)
+Occasional whale passing in background
+Lighthouse beam sweep
+Submarine light pass effect
+Very rare and subtle appearances
+
+5. Fog / Visibility Effects
+Fog overlay in About section
+Clears as user scrolls (revealing content)
+⚓ Navigation / UX Concepts
+
+6. Compass Navigation Feel
+Navigation feels directional (north/south metaphor)
+UI behaves like maritime navigation system
+
+7. Rope / Anchor-Based Navigation
+Sections feel “docked” using anchor metaphor
+Anchor drop = navigation action or section lock
+
+8. Ocean Journey Structure
+Website feels like voyage:
+Dock (Hero)
+Deck (Projects)
+Cabin (About)
+Harbor (Contact)
+
+🛟 Special Section Idea
+1. Lifeguard Experience Highlight (ONLY IN EXPERIENCE SECTION)
+One standout non-tech job (lifeguard)
+Styled slightly differently but still minimal
+Subtle lifebuoy / rope / coastal accents
+Same card structure as other jobs
+Acts as a memorable contrast section
+
+🎯 Design Rules / Constraints
+Keep minimal overall (no overload of effects)
+Avoid too many simultaneous animations
+Everything must feel cohesive (same ocean world)
+Effects must be subtle, not distracting
+Prefer metaphor over literal visuals
+No overly complex particle systems or heavy motion
+⚓ Core Philosophy
+
+“A calm luxury yacht experience on the web, not a theme park UI.”

@@ -1,0 +1,3 @@
+{
+  "crons": [{ "path": "/api/guestbook", "schedule": "0 6 * * *" }]
+}

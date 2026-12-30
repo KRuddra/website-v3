@@ -1,0 +1,1028 @@
+/* In-phone Safari guestbook. Sizes are CSS px inside the 300x650 phone screen.
+   No `cursor` declarations: the site's dot cursor grows over buttons and fields by itself. */
+
+.theme {
+  --app-bg: #fafafa;
+  --app-text: #18181b;
+  --app-focus: #18181b;
+  --app-rule: #e4e4e7;
+  --app-pill: #18181b;
+  --gb-ink-2: #3f3f46;
+  --gb-muted: #71717a;
+  /* The paper every drawing sits on (pad, wall sheet, grid tile) and the eraser's colour: keep equal to PAPER_COLOR in lib/guestbookPens.ts. */
+  --gb-paper: #ffffff;
+  --gb-ring: 0 0 0 1px rgb(0 0 0 / 0.08);
+  --gb-pressed: #e4e4e7;
+  --gb-error: #b42318;
+  --gb-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  font-family: var(--font-geist-sans), var(--app-font);
+  font-synthesis: none;
+}
+
+.screen {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--font-geist-sans), var(--app-font);
+}
+
+/* ---- Status strip: content scrolls under it ---- */
+.statusStrip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  height: 34px;
+  box-sizing: border-box;
+  background: var(--app-bg);
+  border-bottom: 1px solid transparent;
+  pointer-events: none;
+}
+
+.statusStrip[data-ruled="true"] {
+  border-bottom-color: var(--app-rule);
+}
+
+/* ---- Page ---- */
+.page {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--gb-bar-h) + var(--gb-bar-pad));
+  box-sizing: border-box;
+  padding: 42px 12px 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.page::-webkit-scrollbar {
+  display: none;
+}
+
+.header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.title {
+  margin: 0;
+  font-size: 28px;
+  line-height: 32px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.count {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--gb-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.signButton,
+.postButton {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 22px;
+  background: var(--app-text);
+  color: #ffffff;
+  font: inherit;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 500;
+  appearance: none;
+  transition: background-color 150ms ease;
+}
+
+.signButton {
+  margin-top: 16px;
+}
+
+.signButton:active,
+.postButton:active:not([aria-disabled="true"]) {
+  background: #3f3f46;
+}
+
+.postButton[aria-disabled="true"] {
+  background: #d4d4d8;
+}
+
+.wallArea {
+  margin-top: 28px;
+}
+
+/* With the wall bar above it, the wall sits 12px below the bar instead of 28px below the button. */
+.wallArea[data-bar] {
+  margin-top: 12px;
+}
+
+/* ---- Wall bar: the count, and the List / Grid switch ---- */
+.wallBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 32px;
+  margin-top: 16px;
+}
+
+.viewSwitch {
+  display: flex;
+  gap: 4px;
+}
+
+.viewButton {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--gb-muted);
+  font: inherit;
+  appearance: none;
+  transition: transform 150ms ease-out;
+}
+
+.viewButton[aria-checked="true"] {
+  background: #e4e4e7;
+  color: var(--app-text);
+}
+
+/* 44px hit areas that stop at the 4px gap between the two buttons: the extra width goes outward only. */
+.viewButton::after {
+  content: "";
+  position: absolute;
+  inset: -6px -2px;
+}
+
+.viewButton:first-child::after {
+  left: -10px;
+}
+
+.viewButton:last-child::after {
+  right: -10px;
+}
+
+.viewButton:active {
+  transform: scale(0.96);
+}
+
+/* ---- Grid: two columns of small tiles ---- */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/*
+ * Up to 200 tiles: the browser skips layout and paint of the ones off screen. Tiles have a fixed 4:3 shape, so the
+ * stand-in height is close to the real one (a 135px column is 101px tall) and scrolling does not jump.
+ * Paint containment clips at the item's edge, so the item carries 4px of padding, cancelled by a -4px margin,
+ * to leave room for the tile's 1px ring and its focus outline. List entries do not get this: see `.entry`.
+ */
+.tileItem {
+  min-width: 0;
+  margin: -4px;
+  padding: 4px;
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 101px;
+}
+
+.tile {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  box-sizing: border-box;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: var(--gb-paper);
+  box-shadow: var(--gb-ring);
+  color: var(--app-text);
+  font: inherit;
+  text-align: left;
+  appearance: none;
+  overflow: hidden;
+  transition: box-shadow 150ms ease;
+}
+
+.tileNote {
+  padding: 10px;
+}
+
+.tileText {
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--app-text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  line-clamp: 5;
+}
+
+.tileNote:active {
+  background: #f4f4f5;
+}
+
+.wall {
+  margin: 0 0 -28px;
+  padding: 0;
+  list-style: none;
+}
+
+.emptyText {
+  margin: 0;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--gb-muted);
+}
+
+.loadError {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.errorText {
+  margin: 0;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--gb-ink-2);
+}
+
+.textButton {
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--app-text);
+  font: inherit;
+  font-size: 15px;
+  line-height: 22px;
+  text-decoration: underline;
+  appearance: none;
+}
+
+/* ---- Entries ---- */
+/*
+ * No content-visibility here, on purpose: entries differ a lot in height (a one-line note against a 4:3 drawing), so
+ * the stand-in heights of skipped entries would be wrong and `centreEntry`, which reads offsetTop, would land
+ * off target once they rendered. It would also clip the focus outline and the opening animation.
+ */
+.entry {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+
+.entryInner {
+  min-height: 0;
+  padding-bottom: 28px;
+}
+
+/* The new entry opens in place once the sheet has left; clip only while it grows. */
+.entry[data-fresh] {
+  animation: openRow 240ms var(--gb-ease-in-out) 200ms backwards;
+}
+
+.entry[data-fresh] .entryInner {
+  overflow: hidden;
+}
+
+@keyframes openRow {
+  from {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+
+  to {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+}
+
+.note {
+  margin: 0;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--app-text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* A note under a drawing sits 12px below the paper. */
+.noteBelowDrawing {
+  margin-top: 12px;
+}
+
+.paper {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: var(--gb-paper);
+  box-shadow: var(--gb-ring);
+  color: inherit;
+  font: inherit;
+  appearance: none;
+  overflow: hidden;
+}
+
+/* Each stroke is a filled outline (fill set per stroke; the eraser fills with --gb-paper). */
+.strokes {
+  display: block;
+  width: 100%;
+  height: 100%;
+  stroke: none;
+  pointer-events: none;
+}
+
+/* Replay: each stroke's ink is masked by its centre line, which draws itself in order. Opacity reaches 1 by 1% to hide Safari's stray round-cap dot. */
+.strokes[data-replay] mask path {
+  fill: none;
+  stroke: #fff;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  animation: drawStroke var(--gb-dur) linear var(--gb-delay) both;
+}
+
+@keyframes drawStroke {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+
+  1% {
+    opacity: 1;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+.signature {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 8px 0 0;
+  min-height: 18px;
+}
+
+.signed {
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.signName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+  color: var(--gb-ink-2);
+}
+
+.signDate {
+  flex: none;
+  font-size: 12px;
+  color: var(--gb-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: pre;
+}
+
+.signNumber {
+  flex: none;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--gb-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Skeleton ---- */
+.skeletons {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: shimmer 1.4s linear infinite alternate;
+}
+
+.bar {
+  display: block;
+  width: 100%;
+  height: 12px;
+  border-radius: 6px;
+  background: #f4f4f5;
+}
+
+.barShort {
+  width: 60%;
+}
+
+@keyframes shimmer {
+  from {
+    opacity: 0.55;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---- Safari bar ---- */
+.barWrap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+
+.safariBar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  height: calc(var(--gb-bar-h) + var(--gb-bar-pad));
+  padding: 0 12px var(--gb-bar-pad);
+  background: var(--app-bg);
+  border-top: 1px solid var(--app-rule);
+}
+
+.backButton {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--gb-paper);
+  box-shadow: var(--gb-ring);
+  color: var(--gb-ink-2);
+  font: inherit;
+  appearance: none;
+  transition: transform 150ms ease-out;
+}
+
+.backButton::after,
+.closeButton::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+}
+
+.address {
+  flex: 1;
+  min-width: 0;
+  box-sizing: border-box;
+  height: 36px;
+  border-radius: 18px;
+  background: var(--gb-paper);
+  box-shadow: var(--gb-ring);
+  color: var(--gb-ink-2);
+  font-size: 13px;
+  line-height: 36px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---- Sheet ---- */
+.scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: rgb(0 0 0 / 0.4);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms cubic-bezier(0.55, 0, 1, 0.45);
+}
+
+.scrim[data-open="true"] {
+  opacity: 1;
+  pointer-events: auto;
+  transition-duration: 260ms;
+  transition-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  height: var(--gb-sheet-h);
+  padding: 8px 12px 28px;
+  border-radius: 20px 20px 0 0;
+  background: var(--app-bg);
+  box-shadow: 0 -8px 24px rgb(0 0 0 / 0.12);
+  transform: translateY(100%);
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    transform 200ms cubic-bezier(0.55, 0, 1, 0.45),
+    visibility 0s linear 200ms;
+}
+
+.sheet[data-open="true"] {
+  transform: translateY(0);
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    transform 260ms cubic-bezier(0.32, 0.72, 0, 1),
+    visibility 0s linear 0s;
+}
+
+.sheetTop {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  height: 44px;
+}
+
+.sheetTitle {
+  margin: 0;
+  color: var(--app-text);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 500;
+}
+
+.closeButton {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--gb-paper);
+  box-shadow: var(--gb-ring);
+  color: var(--gb-ink-2);
+  font: inherit;
+  appearance: none;
+  transition: transform 150ms ease-out;
+}
+
+.closeButton::after {
+  inset: -6px;
+}
+
+.panel {
+  flex: none;
+  height: 207px;
+}
+
+/* Two lines show (12px padding, 2 x 22px of text, 12px padding); more scroll inside the field. */
+.noteWrap {
+  position: relative;
+  flex: none;
+  height: 68px;
+  margin-top: 12px;
+}
+
+.noteField {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  margin: 0;
+  padding: 12px;
+  border: 0;
+  border-radius: 12px;
+  outline: none;
+  resize: none;
+  background: var(--gb-paper);
+  box-shadow: var(--gb-ring);
+  color: var(--app-text);
+  font: inherit;
+  /* 16px or more: iOS Safari zooms smaller inputs. */
+  font-size: 16px;
+  line-height: 22px;
+  appearance: none;
+}
+
+.noteField::placeholder,
+.nameField::placeholder {
+  color: var(--gb-muted);
+  opacity: 1;
+}
+
+.noteField:focus,
+.nameField:focus {
+  box-shadow: 0 0 0 2px var(--app-text);
+}
+
+.noteCount {
+  position: absolute;
+  right: 12px;
+  bottom: 8px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--gb-muted);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.pad {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+  background: var(--gb-paper);
+  box-shadow: var(--gb-ring);
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.padHint {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--gb-muted);
+  pointer-events: none;
+}
+
+/* Two 44px rows, 4px apart, under the pad. */
+.tools {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+/* Eight colours across the full width, evenly spaced; each cell is 44px tall and about 34px wide, with no overlap. */
+.colours {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  height: 44px;
+}
+
+.toolRow {
+  display: flex;
+  align-items: center;
+  height: 44px;
+}
+
+.sizes {
+  display: flex;
+}
+
+.penButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  appearance: none;
+}
+
+.sizes .penButton {
+  flex: none;
+  width: 44px;
+}
+
+.penDot {
+  display: block;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--pen);
+  transition: transform 150ms ease-out;
+}
+
+/* Diameters of the three size dots. */
+.sizeDot1 {
+  width: 8px;
+  height: 8px;
+}
+
+.sizeDot2 {
+  width: 14px;
+  height: 14px;
+}
+
+.sizeDot3 {
+  width: 22px;
+  height: 22px;
+}
+
+/* Selected: a 2px ring in the pen's own colour at 3px offset; box-shadow, so nothing shifts. */
+.penDot[data-selected="true"] {
+  box-shadow:
+    0 0 0 3px var(--app-bg),
+    0 0 0 5px var(--pen);
+}
+
+/* The eraser is in hand: the checked colour keeps its ring, but faint. */
+.penDot[data-selected="true"][data-dim] {
+  box-shadow:
+    0 0 0 3px var(--app-bg),
+    0 0 0 5px color-mix(in srgb, var(--pen) 25%, transparent);
+}
+
+/* Sizes while erasing: plain outlines, since the eraser paints paper, not ink. */
+.penDot[data-eraser] {
+  background: var(--gb-paper);
+  box-shadow: inset 0 0 0 2px var(--gb-ink-2);
+}
+
+.penDot[data-eraser][data-selected="true"] {
+  box-shadow:
+    inset 0 0 0 2px var(--gb-ink-2),
+    0 0 0 3px var(--app-bg),
+    0 0 0 5px var(--gb-ink-2);
+}
+
+/* The eraser toggle: a 44px hit area around a 36 x 32 face that fills dark while it is on. */
+.toolButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--gb-ink-2);
+  appearance: none;
+}
+
+.toolFace {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--gb-paper);
+  box-shadow: var(--gb-ring);
+  transition:
+    transform 150ms ease-out,
+    background-color 150ms ease-out,
+    color 150ms ease-out;
+}
+
+.toolButton[aria-pressed="true"] .toolFace {
+  background: var(--app-pill);
+  color: var(--gb-paper);
+}
+
+.drawActions {
+  display: flex;
+  margin-left: auto;
+}
+
+.actionButton {
+  min-width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  color: var(--gb-ink-2);
+  font: inherit;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  appearance: none;
+}
+
+.actionButton[aria-disabled="true"] {
+  color: var(--gb-muted);
+  opacity: 0.6;
+}
+
+.nameBlock {
+  flex: none;
+  margin-top: 12px;
+}
+
+.nameField {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  outline: none;
+  background: var(--gb-paper);
+  box-shadow: var(--gb-ring);
+  color: var(--app-text);
+  font: inherit;
+  font-size: 16px;
+  line-height: 22px;
+  appearance: none;
+}
+
+.message {
+  flex: none;
+  height: 18px;
+  margin: 6px 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--gb-ink-2);
+}
+
+.message[data-error] {
+  color: var(--gb-error);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---- Focus: the shell's 2px ring, with the field ring inside fields ---- */
+.theme .noteField:focus-visible,
+.theme .nameField:focus-visible {
+  outline: none;
+}
+
+/* A tapped grid tile hands focus to its entry in the list: show the same ring as other controls. */
+.theme .entry:focus-visible {
+  outline: 2px solid var(--app-focus);
+  outline-offset: 2px;
+}
+
+/* Colour cells touch, so their ring sits inside them. */
+.theme .penButton:focus-visible,
+.theme .toolButton:focus-visible {
+  outline-offset: -2px;
+}
+
+.theme .paper:focus-visible {
+  outline-offset: 2px;
+}
+
+/* ---- Press ---- */
+.backButton:active,
+.closeButton:active,
+.penButton:active .penDot,
+.toolButton:active .toolFace {
+  transform: scale(0.96);
+}
+
+/* ---- Hover: only on devices that hover ---- */
+@media (hover: hover) and (pointer: fine) {
+  .signButton:hover,
+  .postButton:hover:not([aria-disabled="true"]) {
+    background: #27272a;
+  }
+
+  .signButton:active,
+  .postButton:active:not([aria-disabled="true"]) {
+    background: #3f3f46;
+  }
+
+  .viewButton:hover:not([aria-checked="true"]) {
+    background: #f4f4f5;
+  }
+
+  .tile:hover {
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.16);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scrim,
+  .scrim[data-open="true"] {
+    transition: opacity 120ms linear;
+  }
+
+  .sheet,
+  .sheet[data-open="true"] {
+    transform: none;
+    opacity: 0;
+    transition:
+      opacity 120ms linear,
+      visibility 0s linear 120ms;
+  }
+
+  .sheet[data-open="true"] {
+    opacity: 1;
+    transition:
+      opacity 120ms linear,
+      visibility 0s linear 0s;
+  }
+
+  .signButton,
+  .postButton,
+  .backButton,
+  .closeButton,
+  .viewButton,
+  .tile,
+  .penDot,
+  .toolFace {
+    transition: none;
+  }
+
+  .backButton:active,
+  .closeButton:active,
+  .viewButton:active,
+  .penButton:active .penDot,
+  .toolButton:active .toolFace {
+    transform: none;
+  }
+
+  .entry[data-fresh] {
+    animation: none;
+  }
+
+  .entry[data-fresh] .entryInner {
+    overflow: visible;
+  }
+
+  /* No replay: the mask line is whole from the start, so the ink shows at once. */
+  .strokes[data-replay] mask path {
+    animation: none;
+    stroke-dasharray: none;
+  }
+
+  .skeleton {
+    animation: none;
+  }
+}

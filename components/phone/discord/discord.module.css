@@ -1,0 +1,537 @@
+/* In-phone Discord screen. Sizes are CSS px inside the 300x650 phone screen. */
+
+.theme {
+  --dc-banner: #c7bab1;
+  --dc-bg: #32333a;
+  --dc-card: #3f4049;
+  --dc-text: #fff;
+  --dc-text-2: #dbdee1;
+  --dc-muted: #b8b9c0;
+  --dc-rule: rgba(255, 255, 255, 0.08);
+  --dc-blurple: #5865f2;
+  --dc-focus: #00a8fc;
+  --dc-online: #23a55a;
+  --dc-idle: #f0b232;
+  --dc-dnd: #f23f43;
+  --dc-offline: #80848e;
+  --dc-spotify: #1ed760;
+  --dc-tile: #fff;
+  --dc-art-bg: #2b2d31;
+  /* Theme for the shared app-screen shell. */
+  --app-bg: var(--dc-bg);
+  --app-text: var(--dc-text);
+  --app-focus: var(--dc-focus);
+  --app-rule: var(--dc-rule);
+  --app-pill: rgba(255, 255, 255, 0.9);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.endSpacer {
+  height: 24px;
+}
+
+/* ---- Header ---- */
+.header {
+  padding-bottom: 16px;
+}
+
+.banner {
+  height: 100px;
+  background: var(--dc-banner);
+}
+
+.avatarBlock {
+  position: relative;
+  width: 80px;
+  height: 80px;
+  margin: -40px 0 0 12px;
+}
+
+.avatarBox {
+  position: relative;
+  width: 80px;
+  height: 80px;
+}
+
+.avatarRing {
+  box-sizing: border-box;
+  width: 80px;
+  height: 80px;
+  border: 5px solid var(--dc-bg);
+  border-radius: 50%;
+  background: var(--dc-bg);
+}
+
+.avatarImage {
+  display: block;
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/* The ring colour disc behind the dot: over the avatar's lower right it reads as a cutout. */
+.cutout {
+  position: absolute;
+  left: 52px;
+  top: 52px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--dc-bg);
+}
+
+.cutout[data-shape="phone"] {
+  left: 56px;
+  top: 53px;
+  width: 16px;
+  height: 22px;
+  border-radius: 6px;
+}
+
+.dot {
+  position: absolute;
+  left: 56px;
+  top: 56px;
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  overflow: hidden;
+  background-color: var(--dc-offline);
+  transition: background-color 200ms linear;
+}
+
+.dot[data-shape="phone"] {
+  left: 59px;
+  width: 10px;
+  border-radius: 3px;
+}
+
+.dot[data-status="online"] {
+  background-color: var(--dc-online);
+}
+
+.dot[data-status="idle"] {
+  background-color: var(--dc-idle);
+}
+
+.dot[data-status="dnd"] {
+  background-color: var(--dc-dnd);
+}
+
+/* Offline and unknown: a hollow ring (online is solid, see below). */
+.dot::before {
+  content: "";
+  position: absolute;
+  background: var(--dc-bg);
+  left: 5px;
+  top: 5px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.dot[data-status="online"]::before {
+  display: none;
+}
+
+.dot[data-status="idle"]::before {
+  left: -1.5px;
+  top: -1.5px;
+  width: 8px;
+  height: 8px;
+}
+
+.dot[data-status="dnd"]::before {
+  left: 4px;
+  top: 6.5px;
+  width: 8px;
+  height: 3px;
+  border-radius: 1.5px;
+}
+
+/* On the phone shape the colour carries the status, as in Discord. */
+.dot[data-shape="phone"]::before {
+  display: none;
+}
+
+.nameBlock {
+  padding: 0 12px;
+}
+
+.name {
+  margin: 6px 0 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 19px;
+  line-height: 24px;
+  font-weight: 700;
+  color: var(--dc-text);
+}
+
+.usernameRow {
+  display: flex;
+  align-items: center;
+  margin: 1px 0 0;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  white-space: nowrap;
+  color: var(--dc-text-2);
+}
+
+.platforms {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 6px;
+  color: var(--dc-muted);
+}
+
+.badges {
+  margin-top: 8px;
+  height: 22px;
+}
+
+.badgePill {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 22px;
+  padding: 3px 5px;
+  gap: 4px;
+  border-radius: 8px;
+  background: var(--dc-card);
+}
+
+.cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-sizing: border-box;
+  height: 30px;
+  margin-top: 12px;
+  border-radius: 15px;
+  background: var(--dc-blurple);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* ---- Custom status bubble: absolute, so it never moves the layout ---- */
+.bubbleWrap {
+  position: absolute;
+  left: 96px;
+  bottom: 10px;
+  /* Without an explicit width the abspos box shrink-wraps to the 80px avatar block. */
+  width: max-content;
+  max-width: 180px;
+  opacity: 0;
+  transition: opacity 100ms linear;
+}
+
+.bubbleWrap[data-state="open"] {
+  opacity: 1;
+  transition: opacity 120ms linear;
+}
+
+.bubble {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  min-height: 26px;
+  min-width: 36px;
+  margin: 0;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 13px;
+  background: var(--dc-card);
+  color: var(--dc-text-2);
+  font: inherit;
+  font-size: 10.8px;
+  line-height: 14px;
+  font-weight: 400;
+  text-align: left;
+  appearance: none;
+}
+
+/* An invisible, larger target around the bubble. */
+.bubbleButton::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+}
+
+.bubbleText,
+.bubbleTextExpanded {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.bubbleText {
+  -webkit-line-clamp: 2;
+}
+
+.bubbleTextExpanded {
+  -webkit-line-clamp: 6;
+}
+
+.emojiText {
+  margin-right: 4px;
+  font-size: 12px;
+  line-height: 14px;
+}
+
+.emojiImage {
+  display: inline-block;
+  vertical-align: top;
+  margin-right: 4px;
+}
+
+.thoughtLarge,
+.thoughtSmall {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--dc-card);
+  pointer-events: none;
+}
+
+.thoughtLarge {
+  left: 7px;
+  top: -5px;
+  width: 8px;
+  height: 8px;
+}
+
+.thoughtSmall {
+  left: -2px;
+  top: -10px;
+  width: 5px;
+  height: 5px;
+}
+
+/* ---- Cards ---- */
+.cards {
+  padding: 0 12px;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.card {
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--dc-card);
+}
+
+.label {
+  margin: 0 0 6px;
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 600;
+  color: var(--dc-muted);
+}
+
+.value {
+  margin: 0;
+  font-size: 12px;
+  line-height: 16.5px;
+  font-weight: 400;
+  color: var(--dc-text);
+}
+
+/* ---- Connections ---- */
+.connections {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.connection {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 32px;
+}
+
+.tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: var(--dc-tile);
+}
+
+.connectionName {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--dc-text);
+}
+
+/* ---- Activity card: one fixed height for a game and for Spotify ---- */
+.activityWrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 200ms var(--app-close-ease) 80ms;
+}
+
+.activityWrap[data-state="open"] {
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 220ms var(--app-open-ease);
+}
+
+.activityInner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.activityCard {
+  box-sizing: border-box;
+  height: 102px;
+  margin-bottom: 8px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--dc-card);
+  opacity: 0;
+  transition: opacity 100ms linear;
+}
+
+.activityWrap[data-state="open"] .activityCard {
+  opacity: 1;
+  transition: opacity 160ms linear 60ms;
+}
+
+.activityLabel {
+  margin-bottom: 8px;
+}
+
+.activityMedia {
+  display: flex;
+  gap: 10px;
+}
+
+.activityTile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 56px;
+  height: 56px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--dc-art-bg);
+}
+
+.activityTile img {
+  display: block;
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+}
+
+.controller {
+  display: flex;
+  color: var(--dc-muted);
+}
+
+.activityColumn {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 186px;
+  min-width: 0;
+  height: 56px;
+}
+
+.activityTitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  line-height: 15px;
+  font-weight: 600;
+  color: var(--dc-text);
+}
+
+.activityArtist {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10.8px;
+  line-height: 13px;
+  color: var(--dc-text-2);
+}
+
+.activityElapsed {
+  font-size: 10.8px;
+  line-height: 13px;
+  color: var(--dc-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.progress {
+  margin-top: 6px;
+}
+
+.progressTrack {
+  width: 186px;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+/* No transition, ever: the value steps once a second. */
+.progressFill {
+  width: 100%;
+  height: 100%;
+  background: var(--dc-spotify);
+  transform-origin: left;
+}
+
+.progressTimes {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 3px;
+  font-size: 10.7px;
+  line-height: 13px;
+  color: var(--dc-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dot,
+  .bubbleWrap,
+  .bubbleWrap[data-state="open"],
+  .activityWrap,
+  .activityWrap[data-state="open"],
+  .activityCard,
+  .activityWrap[data-state="open"] .activityCard {
+    transition: none;
+  }
+}

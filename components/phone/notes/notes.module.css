@@ -1,0 +1,395 @@
+/* In-phone Notes screen. Sizes are CSS px inside the 300x650 phone screen. */
+
+.theme {
+  --nt-card: #1c1c1e;
+  --nt-text-2: #98989f;
+  --nt-count: #8d8d92;
+  --nt-btn: #1f1f1f;
+  --nt-glyph: #f9f9f9;
+  --nt-pressed: #2c2c2e;
+  /* Theme for the shared app-screen shell. */
+  --app-bg: #000;
+  --app-text: #fff;
+  --app-focus: #ffd60a;
+  --app-rule: #38383b;
+  --app-pill: rgba(255, 255, 255, 0.9);
+  font-synthesis: none;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---- Pages: list and detail, stacked and pushed like iOS ---- */
+.pagesRoot {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--app-bg);
+}
+
+.page {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--app-bg);
+}
+
+.pagesRoot[data-moving="true"] .page {
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* Pop timing is the base; the detail state below carries the push timing. */
+.pageList {
+  transform: translateX(0);
+  transition: transform var(--nt-pop-ms) var(--nt-pop-ease);
+}
+
+.pageDetail {
+  transform: translateX(100%);
+  transition: transform var(--nt-pop-ms) var(--nt-pop-ease);
+}
+
+.dim {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--nt-pop-ms) var(--nt-pop-ease);
+}
+
+.pagesRoot[data-view="detail"] .pageList {
+  transform: translateX(-28%);
+  transition-duration: var(--nt-push-ms);
+  transition-timing-function: var(--nt-push-ease);
+}
+
+.pagesRoot[data-view="detail"] .pageDetail {
+  transform: translateX(0);
+  transition-duration: var(--nt-push-ms);
+  transition-timing-function: var(--nt-push-ease);
+}
+
+.pagesRoot[data-view="detail"] .dim {
+  opacity: 1;
+  transition-duration: var(--nt-push-ms);
+  transition-timing-function: var(--nt-push-ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pageList,
+  .pagesRoot[data-view="detail"] .pageList {
+    transform: none;
+    transition: none;
+    will-change: auto;
+  }
+
+  .dim {
+    display: none;
+  }
+
+  .pageDetail,
+  .pagesRoot[data-view="detail"] .pageDetail {
+    transform: none;
+    opacity: 0;
+    transition: opacity 120ms linear;
+    will-change: auto;
+  }
+
+  .pagesRoot[data-view="detail"] .pageDetail {
+    opacity: 1;
+  }
+}
+
+/* ---- Top bars ---- */
+.bar {
+  flex: none;
+  box-sizing: border-box;
+  height: calc(var(--app-clearance) + var(--app-nav));
+  padding-top: var(--app-clearance);
+  background: var(--app-bg);
+}
+
+.nav {
+  display: grid;
+  grid-template-columns: 52px 1fr 52px;
+  height: var(--app-nav);
+  align-items: center;
+}
+
+.detailNav {
+  display: flex;
+  align-items: center;
+  height: var(--app-nav);
+}
+
+/* 44x44 hit area around the 33px circle; the circle's left edge lands on x 12. */
+.iconButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  margin: 0 0 0 6.5px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--nt-glyph);
+  font: inherit;
+  appearance: none;
+}
+
+.circle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 33px;
+  height: 33px;
+  border-radius: 50%;
+  background: var(--nt-btn);
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.06);
+  color: var(--nt-glyph);
+}
+
+/* The chevron is optically centred half a pixel left. */
+.iconButton .circle svg {
+  margin-left: -0.5px;
+}
+
+/* Decorative: right edge on x 288, no action. */
+.more {
+  justify-self: end;
+  margin-right: 12px;
+}
+
+.titleBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  text-align: center;
+}
+
+.titleName {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 15px;
+  color: var(--app-text);
+}
+
+.titleCount {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 14.5px;
+  color: var(--nt-count);
+}
+
+/* Back pill: 44px tall hit area around a 33px pill. */
+.backPill {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 44px;
+  margin: 0 0 0 12px;
+  padding: 0;
+  border: 0;
+  border-radius: 22px;
+  background: none;
+  color: var(--app-text);
+  font: inherit;
+  appearance: none;
+}
+
+.pillFace {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  box-sizing: border-box;
+  height: 33px;
+  padding: 0 11px 0 8px;
+  border-radius: 16.5px;
+  background: var(--nt-btn);
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.06);
+  color: var(--nt-glyph);
+}
+
+.pillLabel {
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--app-text);
+}
+
+/* The shell's ring rule is more specific than a lone class, so the theme class is repeated here. */
+.theme .iconButton:focus-visible,
+.theme .backPill:focus-visible {
+  outline: 2px solid var(--app-focus);
+  outline-offset: -2px;
+}
+
+/* ---- Scroll areas ---- */
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.theme .scroll:focus-visible {
+  outline: 2px solid var(--app-focus);
+  outline-offset: -2px;
+}
+
+/* ---- List ---- */
+/* Bottom room clears the home pill and the fade. */
+.listScroll {
+  padding: 10px 0 48px;
+}
+
+.section + .section {
+  margin-top: 20px;
+}
+
+.sectionTitle {
+  margin: 0 0 6px;
+  padding: 0 13px;
+  font-size: 17.5px;
+  font-weight: 700;
+  line-height: 21px;
+  letter-spacing: -0.2px;
+  color: var(--app-text);
+}
+
+.card {
+  margin: 0 12px;
+  padding: 0;
+  list-style: none;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--nt-card);
+}
+
+.item {
+  position: relative;
+}
+
+/* Between rows only, inset to the text; drawn here so the focus ring is not cut. */
+.item + .item::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 22px;
+  right: 15px;
+  height: 0.5px;
+  background: var(--app-rule);
+  pointer-events: none;
+}
+
+.row {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 46px;
+  margin: 0;
+  padding: 7.5px 15px 7.5px 22px;
+  border: 0;
+  background: none;
+  color: var(--app-text);
+  font: inherit;
+  text-align: left;
+  appearance: none;
+}
+
+.row:active {
+  background: var(--nt-pressed);
+}
+
+.theme .row:focus-visible {
+  outline: 2px solid var(--app-focus);
+  outline-offset: -2px;
+}
+
+.rowTitle {
+  display: block;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rowMeta {
+  display: flex;
+  font-size: 12px;
+  line-height: 15px;
+  color: var(--nt-text-2);
+}
+
+.rowDate {
+  flex: none;
+  margin-right: 6px;
+}
+
+.rowPreview {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- Detail ---- */
+.detailScroll {
+  padding: 0 16px 48px;
+}
+
+.detailDate {
+  display: block;
+  margin: 0;
+  padding-top: 6px;
+  font-size: 10.5px;
+  line-height: 13px;
+  text-align: center;
+  color: var(--nt-count);
+}
+
+.detailTitle {
+  margin: 10px 0 0;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 25px;
+  letter-spacing: -0.3px;
+  color: var(--app-text);
+}
+
+/* No date above: add its height (6px padding + 13px line) so the title stays at the same y. */
+.detailTitleNoDate {
+  margin-top: 29px;
+}
+
+.detailBody {
+  margin: 10px 0 0;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 19px;
+  color: var(--app-text);
+}

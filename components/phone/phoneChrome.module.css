@@ -1,0 +1,1017 @@
+/* Page chrome of /phone around the phone: sidebar, hero panel and project tiles. */
+
+/*
+ * The fixed full-viewport layer sits above the root layout's nav and PhysicsToy but below the
+ * global dot (z-99999), so the dot shows on this page. It scrolls: the page is long.
+ * No colour or font is set on it or on .page, so the phone inherits exactly what it did before.
+ */
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: 99990;
+  overflow: auto;
+  -webkit-font-smoothing: antialiased;
+  --chrome-font: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+.page {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 24px;
+  box-sizing: border-box;
+}
+
+/* Where the phone's own face is set: the phone keeps Inter. */
+.phoneColumn {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---- Sidebar ---- */
+/* Name, links, then the clock a short gap below them: only as tall as that, never the window. */
+.sidebar {
+  flex: 1 1 328px;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  font-family: var(--chrome-font);
+  color: #f2f2f2;
+}
+
+/*
+ * Side by side with the main column (it wraps below 24 + 328 + 16 + 560 + 24 = 952px): the sidebar
+ * stays in view while the main column scrolls, and the panel with the phone is exactly as tall
+ * as the window allows, top gutter to bottom gutter, so the page neither scrolls up nor down.
+ * The panel's own padding gives way first (44px down to 8px) as the window gets shorter; below
+ * that the phone itself is drawn smaller, in steps, so it still fits.
+ */
+@media (min-width: 952px) {
+  .sidebar {
+    position: sticky;
+    top: 24px;
+  }
+
+}
+
+@media (min-width: 952px) and (max-height: 725px) {
+  .phoneColumn {
+    zoom: 0.9;
+  }
+}
+
+@media (min-width: 952px) and (max-height: 659px) {
+  .phoneColumn {
+    zoom: 0.8;
+  }
+}
+
+@media (min-width: 952px) and (max-height: 593px) {
+  .phoneColumn {
+    zoom: 0.7;
+  }
+}
+
+.sidebarTop {
+  display: flex;
+  flex-direction: column;
+}
+
+.name {
+  margin: 4px 0 0;
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 34px;
+  letter-spacing: -0.02em;
+}
+
+.links {
+  list-style: none;
+  margin: 20px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.link {
+  display: block;
+  width: fit-content;
+  border-radius: 4px;
+  font-size: 26px;
+  line-height: 34px;
+  letter-spacing: -0.02em;
+  color: inherit;
+  text-decoration: none;
+}
+
+/* "Current": a quiet note under the links, smaller and dimmer so the links stay the main thing. */
+.now {
+  margin-top: 24px;
+}
+
+.now p {
+  margin: 0;
+}
+
+.nowLabel {
+  font-size: 13px;
+  line-height: 18px;
+  color: rgb(242 242 242 / 0.5);
+}
+
+.nowRole {
+  margin-top: 4px !important;
+  font-size: 16px;
+  line-height: 22px;
+}
+
+.nowCompany {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: rgb(242 242 242 / 0.35);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 150ms ease;
+}
+
+@media (hover: hover) {
+  .nowCompany:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+.nowMeta {
+  font-size: 14px;
+  line-height: 20px;
+  color: rgb(242 242 242 / 0.6);
+}
+
+/*
+ * The place for a picture, between the links and the clock: a plain pale block until there is
+ * one. It gives up height on a short window, so the sidebar never makes the page scroll.
+ */
+.picture {
+  position: relative;
+  /* A little more room above it than the sidebar's 28px gap, so it sits apart from the text. */
+  margin-top: 20px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 200px;
+  max-width: 100%;
+  /* Tall enough for the whole photo (314 x 438) in its 180px window: 10 + 251 + 38. */
+  height: 300px;
+  max-height: calc(100vh - 410px);
+  max-height: calc(100dvh - 410px);
+  /* Instant-film print: thin white on the top and sides, a deeper strip at the bottom. */
+  padding: 10px 10px 38px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #fbfaf6, #f1efe8);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.35),
+    0 10px 24px rgb(0 0 0 / 0.35);
+  transform: rotate(-2deg);
+}
+
+.picturePhoto {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 1px;
+  background: #1a1a1a;
+  /* The print's surface: a faint inner edge where the photo meets the white. */
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08);
+}
+
+.pictureImage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* A straight strip of translucent tape over the top edge, centred, with clean ends. */
+.tape {
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  z-index: 1;
+  width: 78px;
+  height: 24px;
+  margin-left: -39px;
+  background: linear-gradient(180deg, rgb(244 236 214 / 0.82), rgb(232 222 196 / 0.74));
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.18);
+  /* Undoes the print's tilt, so the tape sits level on the page. */
+  transform: rotate(2deg);
+}
+
+/* Stacked above the phone on narrow screens, it would push the phone off the first screen. */
+@media (max-width: 951px) {
+  .picture {
+    display: none;
+  }
+}
+
+.clock {
+  font-size: 26px;
+  line-height: 34px;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+/* Reserves the clock's width and height before the first tick, without ever showing a made-up time. */
+.clockPending {
+  opacity: 0;
+}
+
+/* ---- Main column ---- */
+.main {
+  flex: 999 1 560px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 40px 64px;
+  padding: 44px 24px;
+  border-radius: 12px;
+  background: #1b1b1b;
+}
+
+/* The fit described at the sidebar, above. After .hero, so it wins over its padding. */
+@media (min-width: 952px) {
+  .hero {
+    box-sizing: border-box;
+    min-height: calc(100vh - 48px);
+    min-height: calc(100dvh - 48px);
+    padding-block: 8px;
+    padding-block: clamp(8px, (100dvh - 48px - var(--phone-height, 662px)) / 2, 44px);
+  }
+}
+
+/* ---- Project tiles ---- */
+.tiles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
+  font-family: var(--chrome-font);
+  color: #f2f2f2;
+}
+
+.tileColumn {
+  flex: 1 1 240px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 12px 12px 16px;
+  border-radius: 12px;
+  background: #1b1b1b;
+  font-size: 12px;
+  line-height: 16px;
+  color: inherit;
+  text-decoration: none;
+}
+
+/* The box where the picture was: the same quiet surface as a job's logo box on /work. */
+.tileMedia {
+  position: relative;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #111111;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+}
+
+/* What the box shows at rest; it goes out of focus under the pointer. */
+.tileCover {
+  position: absolute;
+  inset: 0;
+  transition:
+    filter 150ms cubic-bezier(0.55, 0, 1, 0.45),
+    opacity 150ms cubic-bezier(0.55, 0, 1, 0.45);
+}
+
+.tileName {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 12px;
+  font-size: 26px;
+  line-height: 30px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: #f2f2f2;
+  text-wrap: balance;
+}
+
+/* "Click me", centred in the box: hidden at rest, it grows in from just under full size. */
+.tileCta {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 16px;
+  height: 36px;
+  border-radius: 18px;
+  /* Dark glass: white text reads on any box behind it, from a black logo to Quetzal's white one. */
+  background: rgb(17 17 17 / 0.72);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16), 0 4px 16px rgb(0 0 0 / 0.25);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  font-size: 13px;
+  font-weight: 500;
+  color: #ffffff;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.95);
+  transition:
+    opacity 150ms cubic-bezier(0.55, 0, 1, 0.45),
+    transform 150ms cubic-bezier(0.55, 0, 1, 0.45);
+  pointer-events: none;
+}
+
+.tileCtaArrow {
+  font-size: 12px;
+}
+
+/* Pointer hover, or a keyboard landing on the tile: the box blurs and "Click me" comes forward. */
+@media (hover: hover) and (pointer: fine) {
+  .tile:hover .tileCover {
+    filter: blur(6px);
+    opacity: 0.45;
+    transition-duration: 200ms;
+    transition-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
+  .tile:hover .tileCta {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+    transition-duration: 200ms;
+    transition-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+  }
+}
+
+.tile:focus-visible .tileCover {
+  filter: blur(6px);
+  opacity: 0.45;
+}
+
+.tile:focus-visible .tileCta {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tileCover,
+  .tileCta,
+  .tile:hover .tileCover,
+  .tile:hover .tileCta {
+    transition-property: opacity;
+  }
+
+  .tileCta,
+  .tile:hover .tileCta {
+    transform: translate(-50%, -50%);
+  }
+}
+
+.tileTags {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  max-width: calc(100% - 20px);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+  font-size: 11px;
+  line-height: 18px;
+  color: #111111;
+}
+
+.tileTag {
+  padding: 0 7px;
+  border-radius: 6px;
+  background: #e6e6e6;
+}
+
+.tileText {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tileSummary {
+  color: #8c8c8c;
+}
+
+/* ---- Work tiles: a job per card, the company's logo beside its name (WorkTiles.tsx) ---- */
+/* A button now (it opens the job's window): stripped back to the card it was. */
+.workTile {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  font: inherit;
+  font-size: 12px;
+  line-height: 16px;
+  text-align: left;
+  appearance: none;
+  transition: background-color 150ms ease;
+}
+
+/* The picture box, the same shape as a project's picture. Without a logo it is a quiet dark square. */
+.workPlate {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: #111111;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+}
+
+.workHeadText {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.workCompany {
+  font-weight: 500;
+}
+
+.workDates {
+  font-variant-numeric: tabular-nums;
+}
+
+/*
+ * The files are rounded squares with white corners and a white line along the bottom baked in:
+ * the clip trims 2.5% off each side and rounds past the art's own 17% radius. On its own colour
+ * the clipped edge cannot be seen, so logo and box read as one picture.
+ */
+.workLogo {
+  display: block;
+  width: 96px;
+  height: 96px;
+  clip-path: inset(2.5% round 20%);
+}
+
+.workMark {
+  font-size: 40px;
+  line-height: 48px;
+  font-weight: 500;
+  color: #f2f2f2;
+}
+
+/*
+ * Jobs read in time order. Dealt into columns, they would stack column by column when the columns
+ * no longer fit side by side (three need 744px), putting them out of order. So below that the
+ * columns dissolve and the cards flow in their own order, two across or one.
+ */
+.workTiles {
+  container-type: inline-size;
+}
+
+@container (max-width: 743px) {
+  .workTiles {
+    align-items: stretch;
+  }
+
+  .workTiles .tileColumn {
+    display: contents;
+  }
+
+  .workTile {
+    flex: 1 1 240px;
+    order: var(--work-order, 0);
+  }
+}
+
+/* The logo, centred in its box: what goes out of focus behind "Click me" (.tileCover, .tileCta). */
+.workCover {
+  display: grid;
+  place-items: center;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .workTile:hover {
+    background: #202020;
+  }
+}
+
+.workTile:active .workPlate {
+  transform: scale(0.98);
+}
+
+.workPlate {
+  transition: transform 150ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* ---- A job's window: the resume's bullets over the page (WorkDialog.tsx) ---- */
+/*
+ * Storyboard. Opening: 0ms the page dims and frosts while the sheet rises 12px and grows from 0.97,
+ * both landing at 260ms. Closing, quieter and quicker: 180ms (WORK_DIALOG_EXIT), fading as it sinks 6px.
+ * z-index: over the page's layer (.layer, 99990), under the cursor dot (Cursor.tsx, 99999).
+ */
+.workDialog {
+  position: fixed;
+  inset: 0;
+  z-index: 99995;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgb(0 0 0 / 0.6);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  /* Mounted in <body>, outside .layer, so its --chrome-font is not inherited here. */
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  color: #f2f2f2;
+  opacity: 1;
+  transition: opacity 260ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.workDialogSheet {
+  position: relative;
+  width: min(640px, 100%);
+  max-height: min(760px, calc(100dvh - 48px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 28px 32px 32px;
+  border-radius: 16px;
+  background: #1b1b1b;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.08),
+    0 24px 64px rgb(0 0 0 / 0.5);
+  transform: none;
+  transition: transform 260ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@starting-style {
+  .workDialog {
+    opacity: 0;
+  }
+
+  .workDialogSheet {
+    transform: translateY(12px) scale(0.97);
+  }
+}
+
+.workDialog[data-closing] {
+  opacity: 0;
+  transition-duration: 180ms;
+  transition-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+}
+
+.workDialog[data-closing] .workDialogSheet {
+  transform: translateY(6px);
+  transition-duration: 180ms;
+  transition-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+}
+
+.workDialogClose {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background: rgb(255 255 255 / 0.06);
+  color: #a6a6a6;
+  appearance: none;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    transform 150ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* A 44px target around the 32px circle. */
+.workDialogClose::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .workDialogClose:hover {
+    background: rgb(255 255 255 / 0.12);
+    color: #ffffff;
+  }
+}
+
+.workDialogClose:active {
+  transform: scale(0.96);
+}
+
+.workDialogHead {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-right: 40px;
+}
+
+.workDialogMark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #111111;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+}
+
+.workDialogLogo {
+  display: block;
+  width: 40px;
+  height: 40px;
+  clip-path: inset(2.5% round 20%);
+}
+
+.workDialogInitial {
+  font-size: 22px;
+  font-weight: 500;
+}
+
+.workDialogTitles {
+  min-width: 0;
+}
+
+.workDialogCompany {
+  margin: 0;
+  font-size: 26px;
+  line-height: 30px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.workDialogRole {
+  margin: 2px 0 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: #a6a6a6;
+}
+
+.workDialogMeta {
+  margin: 20px 0 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: #8c8c8c;
+  font-variant-numeric: tabular-nums;
+}
+
+.workDialogStack {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.workDialogTool {
+  padding: 0 8px;
+  border-radius: 6px;
+  background: rgb(255 255 255 / 0.07);
+  font-size: 12px;
+  line-height: 22px;
+  color: #d0d0d0;
+}
+
+.workDialogPoints {
+  list-style: none;
+  margin: 24px 0 0;
+  padding: 24px 0 0;
+  border-top: 1px solid rgb(255 255 255 / 0.07);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* A bullet: a small dot hung in the margin, on the first line's centre. */
+.workDialogPoint {
+  position: relative;
+  margin: 0;
+  padding-left: 18px;
+  font-size: 14px;
+  line-height: 22px;
+  color: #d9d9d9;
+  text-wrap: pretty;
+}
+
+.workDialogPoints .workDialogPoint::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 9px;
+  width: 4px;
+  height: 4px;
+  border-radius: 2px;
+  background: #6f6f6f;
+}
+
+/* Without bullets (not on the resume), the description reads as a plain paragraph. */
+p.workDialogPoint {
+  margin-top: 24px;
+  padding: 24px 0 0;
+  border-top: 1px solid rgb(255 255 255 / 0.07);
+}
+
+.workDialogVisit {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 28px;
+  padding: 0 14px;
+  height: 36px;
+  border-radius: 18px;
+  background: #f2f2f2;
+  color: #111111;
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    background-color 150ms ease,
+    transform 150ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .workDialogVisit:hover {
+    background: #ffffff;
+  }
+}
+
+.workDialogVisit:active {
+  transform: scale(0.96);
+}
+
+.workDialogClose:focus-visible,
+.workDialogVisit:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+@media (max-width: 440px) {
+  .workDialog {
+    padding: 12px;
+  }
+
+  .workDialogSheet {
+    padding: 24px 20px 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workDialogSheet,
+  .workDialog[data-closing] .workDialogSheet {
+    transform: none;
+    transition: none;
+  }
+
+  @starting-style {
+    .workDialogSheet {
+      transform: none;
+    }
+  }
+}
+
+/* ---- Contact, with its "Copy email" text ---- */
+/* Only as wide as its text, so the copy shows only while the pointer is on Contact itself. */
+.contactRow {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 14px;
+}
+
+/* Plain small text, not a button shape: grey, brightening under the pointer. */
+.copyEmail {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: rgb(158 158 158 / 0.85);
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  white-space: nowrap;
+  appearance: none;
+  transition:
+    opacity 150ms ease-out,
+    color 150ms ease;
+}
+
+.copyEmail:hover,
+.copyEmail[data-state="copied"] {
+  color: #f2f2f2;
+}
+
+.copyEmail:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* With a pointer it shows only while Contact is hovered (or tabbed to with the keyboard). */
+/* With a pointer it shows only after Contact itself is hovered (data-revealed, set in
+   ContactLink.tsx) or tabbed to. Hidden, it takes no pointer, so its empty spot can't show it. */
+@media (hover: hover) {
+  .copyEmail {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .contactRow[data-revealed] .copyEmail,
+  .contactRow:has(:focus-visible) .copyEmail {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .copyEmail {
+    transition: none;
+  }
+}
+
+/* ---- Resume: the PDF in the page, under a bar with its title and links (ResumeViewer.tsx) ---- */
+/* As tall as the window allows, less the page's 24px padding top and bottom, so the page never scrolls. */
+.resume {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  height: calc(100dvh - 48px);
+  min-height: 480px;
+  font-family: var(--chrome-font);
+  color: #f2f2f2;
+}
+
+.resumeBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.resumeTitle {
+  margin: 0;
+  font-size: 26px;
+  line-height: 30px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+.resumeActions {
+  display: flex;
+  gap: 8px;
+}
+
+.resumePrimary,
+.resumeSecondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 18px;
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    background-color 150ms ease,
+    transform 150ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Download is the one action people come for: the only filled control. */
+.resumePrimary {
+  background: #f2f2f2;
+  color: #111111;
+}
+
+.resumeSecondary {
+  background: #1b1b1b;
+  color: #f2f2f2;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .resumePrimary:hover {
+    background: #ffffff;
+  }
+
+  .resumeSecondary:hover {
+    background: #242424;
+  }
+}
+
+.resumePrimary:active,
+.resumeSecondary:active {
+  transform: scale(0.96);
+}
+
+.resumePrimary:focus-visible,
+.resumeSecondary:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+/* The paper: white, like the PDF's own pages, on the page's dark ground. */
+.resumeFrame {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  border: 0;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+}
+
+/* Narrow screens stack the sidebar above, so the frame takes a phone-sized height of its own. */
+@media (max-width: 720px) {
+  .resume {
+    height: auto;
+  }
+
+  .resumeFrame {
+    height: 75dvh;
+    flex: none;
+  }
+}
+
+/* ---- Shared link states ---- */
+.tile:hover {
+  color: #ffffff;
+}
+
+/*
+ * The sidebar links dim to grey under the pointer, as on narinkim.com: they fade over 200ms on
+ * the way in and snap straight back on the way out. Pointer devices only, so a tap on a phone
+ * doesn't leave a link grey.
+ */
+@media (hover: hover) {
+  .link {
+    transition: color 0ms;
+  }
+
+  .link:hover {
+    color: rgb(158 158 158 / 0.85);
+    transition: color 200ms ease-out;
+  }
+}
+
+.link:focus-visible,
+.tile:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+/*
+ * Narrow screens: the page and hero gutters shrink so the 318px phone fits from 342px up
+ * (it would not inside the design's 24 + 24 gutters), and there is no horizontal scroll at 375px.
+ */
+@media (max-width: 440px) {
+  .page {
+    padding: 12px;
+  }
+
+  .hero {
+    padding-inline: 0;
+  }
+}

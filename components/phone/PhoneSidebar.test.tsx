@@ -26,7 +26,7 @@ describe("PhoneSidebar", () => {
 
   it("renders About, Work, Projects, Resume and Contact, in that order, and nothing else", () => {
     expect(buildSidebarLinks().map((l) => l.label)).toEqual(["About", "Work", "Projects", "Resume", "Contact"]);
-    expect(anchorFor("About")).toContain('href="/phone"');
+    expect(anchorFor("About")).toContain('href="/"');
     expect(anchorFor("Work")).toContain('href="/work"');
     expect(anchorFor("Projects")).toContain('href="/projects1"');
     expect(anchorFor("Resume")).toContain('href="/resume.pdf"');

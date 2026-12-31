@@ -90,7 +90,7 @@ export function shouldTrustGeoHeaders(): boolean {
 
 /**
  * Browser key for the Maps JavaScript API (`NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`). Public by design:
- * `app/phone/page.tsx` reads it here and passes it to the client as a prop. Optional: without it the
+ * `app/page.tsx` reads it here and passes it to the client as a prop. Optional: without it the
  * Maps screen shows the place list and a sketch map and never contacts Google.
  */
 export function getGoogleMapsApiKey(): string | undefined {

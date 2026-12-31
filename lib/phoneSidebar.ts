@@ -11,8 +11,8 @@ export const PROJECT_TILES_HREF = "/projects1";
 /** Where "Work" goes: the job tiles, at /work (app/work/page.tsx). */
 export const WORK_HREF = "/work";
 
-/** Where "About" goes: the home page, the phone with the intro beside it (app/phone/page.tsx). */
-export const ABOUT_HREF = "/phone";
+/** Where "About" goes: the home page, the phone with the intro beside it (app/page.tsx). */
+export const ABOUT_HREF = "/";
 
 /** Where "Resume" goes: straight to the PDF itself, in the browser's own viewer. */
 export const RESUME_HREF = RESUME_PDF;
